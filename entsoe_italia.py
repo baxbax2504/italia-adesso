@@ -28,6 +28,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
@@ -78,6 +79,7 @@ FONTI = {
 RINNOVABILI = {"biomasse", "geotermico", "idro", "solare", "eolico", "altre_rinnovabili"}
 
 PAUSA_TRA_RICHIESTE = 0.3  # secondi; il limite ENTSO-E e' 400 richieste/minuto
+PARALLELE = 8               # richieste contemporanee (ben sotto il limite di ENTSO-E)
 TIMEOUT_RICHIESTA = 25      # secondi di attesa massima per una singola risposta
 SCADENZA = None             # istante (time.monotonic) oltre il quale si salta il resto e si salva cio' che c'e'
 
@@ -327,12 +329,32 @@ def raccogli(token, ore):
     risultato = {"aggiornato": iso(adesso), "fonte": "ENTSO-E Transparency Platform",
                  "zone": {}, "italia": {}, "estero": {}, "errori": []}
 
+    # Tutte le richieste partono insieme (in parallelo): da server lontani, come quelli di
+    # GitHub, ENTSO-E risponde lentamente e una alla volta non si finirebbe in tempo.
+    lavori = {}
+    for _, eic in ZONE.values():
+        lavori[("prod", eic)] = (produzione, (token, eic, t0, t1))
+        lavori[("car", eic)] = (carico, (token, eic, t0, t1))
+        lavori[("prz", eic)] = (prezzi, (token, eic, p0, p1))
+    lavori[("car", ITALIA)] = (carico, (token, ITALIA, t0, t1))
+    for _, eic in ESTERO.values():
+        lavori[("fl", ITALIA, eic)] = (flusso, (token, ITALIA, eic, t0, t1))
+        lavori[("fl", eic, ITALIA)] = (flusso, (token, eic, ITALIA, t0, t1))
+        lavori[("prod", eic)] = (produzione, (token, eic, t0, t1))
+    with ThreadPoolExecutor(max_workers=PARALLELE) as pool:
+        futuri = {k: pool.submit(f, *args) for k, (f, args) in lavori.items()}
+    log(f"{len(futuri)} richieste completate")
+
+    def R(chiave):
+        """Risultato di una richiesta: il valore, oppure rilancia NessunDato/errore."""
+        return futuri[chiave].result()
+
     tot_fonti, tot_carico = {}, 0.0
     storico_mix = {}  # ora ISO -> {fonte: MW} sommato su tutta l'Italia
     for sigla, (nome, eic) in ZONE.items():
         z = {"nome": nome}
         try:
-            tab = produzione(token, eic, t0, t1)
+            tab = R(("prod", eic))
             t = ultimo_completo(tab)
             if t:
                 mix = {k: round(v, 1) for k, v in sorted(tab[t].items())}
@@ -356,7 +378,7 @@ def raccogli(token, ore):
             risultato["errori"].append(f"{sigla} produzione: {e}")
 
         try:
-            pts = carico(token, eic, t0, t1)
+            pts = R(("car", eic))
             t, v = ultimo(pts)
             if t:
                 z["carico_MW"] = round(v, 1)
@@ -368,7 +390,7 @@ def raccogli(token, ore):
             risultato["errori"].append(f"{sigla} carico: {e}")
 
         try:
-            pts = prezzi(token, eic, p0, p1)
+            pts = R(("prz", eic))
             t, v = ultimo(pts, entro=adesso)
             if t:
                 z["prezzo_EUR_MWh"] = round(v, 2)
@@ -379,7 +401,6 @@ def raccogli(token, ore):
             risultato["errori"].append(f"{sigla} prezzi: {e}")
 
         risultato["zone"][sigla] = z
-        log(f"{nome}: ok")
 
     prod_it = sum(v for v in tot_fonti.values() if v > 0)
     rinn_it = sum(v for k, v in tot_fonti.items() if k in RINNOVABILI and v > 0)
@@ -394,7 +415,7 @@ def raccogli(token, ore):
     # Consumo nazionale: lo chiediamo per l'Italia intera, perche' non tutte le zone
     # pubblicano il proprio carico (la somma delle zone puo' risultare incompleta).
     try:
-        pts = carico(token, ITALIA, t0, t1)
+        pts = R(("car", ITALIA))
         t, v = ultimo(pts)
         if t:
             risultato["italia"]["carico_MW"] = round(v, 1)
@@ -409,13 +430,13 @@ def raccogli(token, ore):
     for sigla, (nome, eic) in ESTERO.items():
         e = {"nome": nome}
         try:
-            imp = flusso(token, ITALIA, eic, t0, t1)
+            imp = R(("fl", ITALIA, eic))
         except NessunDato:
             imp = {}
         except Exception as ex:
             risultato["errori"].append(f"{sigla} import: {ex}"); imp = {}
         try:
-            exp = flusso(token, eic, ITALIA, t0, t1)
+            exp = R(("fl", eic, ITALIA))
         except NessunDato:
             exp = {}
         except Exception as ex:
@@ -430,7 +451,7 @@ def raccogli(token, ore):
             netto_tot += vi - ve
         # mix di produzione del paese: serve a stimare da quali fonti arriva cio' che importiamo
         try:
-            tab = produzione(token, eic, t0, t1)
+            tab = R(("prod", eic))
             tt = ultimo_completo(tab)
             if tt:
                 mix = {c: round(v, 1) for c, v in sorted(tab[tt].items())}
