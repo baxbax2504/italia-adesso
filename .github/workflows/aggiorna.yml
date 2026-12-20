@@ -1,4 +1,4 @@
-# Ogni 15 minuti: scarica i dati da ENTSO-E e pubblica la pagina su GitHub Pages.
+# Ogni 15 minuti: scarica i dati da ENTSO-E, aggiorna l'archivio giornaliero e pubblica la pagina.
 name: Aggiorna dati e pagina
 
 on:
@@ -9,7 +9,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write   # serve per pubblicare sul ramo gh-pages
+  contents: write   # serve per salvare l'archivio e pubblicare sul ramo gh-pages
 
 concurrency:
   group: aggiorna
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   aggiorna:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -26,20 +26,38 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Scarica i dati da ENTSO-E
+      - name: Scarica i dati da ENTSO-E (e il giorno di ieri per l'archivio)
         env:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
         run: |
-          mkdir -p sito/dati
-          python entsoe_italia.py --out sito/dati/italia_energia.json
+          mkdir -p sito/dati archivio
+          python entsoe_italia.py --out sito/dati/italia_energia.json --archivio archivio
+
+      - name: Salva i giorni nuovi dell'archivio nel repository
+        run: |
+          if [ -n "$(git status --porcelain archivio)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add archivio
+            git commit -m "Archivio: nuovi giorni"
+            git pull --rebase --autostash
+            git push
+          else
+            echo "Archivio gia' aggiornato"
+          fi
+
+      - name: Prepara la pagina
+        run: |
           cp index.html sito/
+          cp -r archivio sito/
 
       - name: Pubblica su GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./sito
-          force_orphan: true          # tiene solo l'ultima versione: il repository non cresce
+          force_orphan: true          # tiene solo l'ultima versione: il ramo gh-pages non cresce
           user_name: "github-actions[bot]"
           user_email: "github-actions[bot]@users.noreply.github.com"
           commit_message: "Dati aggiornati"
+
