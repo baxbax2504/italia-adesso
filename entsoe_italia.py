@@ -732,10 +732,11 @@ def main():
     a = ap.parse_args()
     token = leggi_token()
 
-    global SCADENZA
+    global SCADENZA, PARALLELE
     if a.recupera_da:
         if not a.archivio:
             sys.exit("--recupera-da richiede anche --archivio CARTELLA")
+        PARALLELE = 4  # richieste grandi (un mese ciascuna): meglio non esagerare
         ieri = oggi_roma()[0] - timedelta(days=1)
         archivia(token, a.archivio, date.fromisoformat(a.recupera_da), ieri)
         return
@@ -747,6 +748,10 @@ def main():
         try:
             log("Inizio raccolta dati da ENTSO-E")
             dati = raccogli(token, a.ore)
+            if not dati["italia"].get("produzione_MW") and not dati["italia"].get("carico_MW"):
+                # ENTSO-E non ha risposto: tengo i dati del giro precedente invece di pubblicare zeri
+                raise RuntimeError(f"nessun dato ricevuto ({len(dati['errori'])} richieste fallite), "
+                                   f"lascio il file precedente. Primo errore: {dati['errori'][:1]}")
             salva(dati, a.out)
             if a.archivio:
                 oggi, adesso = oggi_roma()
