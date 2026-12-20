@@ -78,6 +78,8 @@ FONTI = {
 RINNOVABILI = {"biomasse", "geotermico", "idro", "solare", "eolico", "altre_rinnovabili"}
 
 PAUSA_TRA_RICHIESTE = 0.3  # secondi; il limite ENTSO-E e' 400 richieste/minuto
+TIMEOUT_RICHIESTA = 25      # secondi di attesa massima per una singola risposta
+SCADENZA = None             # istante (time.monotonic) oltre il quale si salta il resto e si salva cio' che c'e'
 
 
 # ---------------------------------------------------------------- utilita'
@@ -134,13 +136,19 @@ class NessunDato(Exception):
     pass
 
 
-def chiama(token, params, tentativi=3):
+def chiama(token, params, tentativi=2):
+    if SCADENZA and time.monotonic() > SCADENZA:
+        raise RuntimeError("tempo massimo superato, richiesta saltata")
     q = dict(params, securityToken=token)
     url = API_URL + "?" + urllib.parse.urlencode(q)
     for n in range(1, tentativi + 1):
         try:
-            with urllib.request.urlopen(url, timeout=60) as r:
+            t_inizio = time.monotonic()
+            with urllib.request.urlopen(url, timeout=TIMEOUT_RICHIESTA) as r:
                 testo = r.read()
+            durata_s = time.monotonic() - t_inizio
+            if durata_s > 8:
+                log(f"  risposta lenta ({durata_s:.0f} s) per {params.get('documentType')}")
             break
         except urllib.error.HTTPError as e:
             testo = e.read()
@@ -150,7 +158,8 @@ def chiama(token, params, tentativi=3):
             if e.code == 401:
                 sys.exit("Token rifiutato (401): controlla ENTSOE_TOKEN.")
             if e.code == 429 or e.code >= 500:
-                time.sleep(5 * n)
+                log(f"  ENTSO-E ha risposto {e.code}, riprovo")
+                time.sleep(3 * n)
                 continue
             raise RuntimeError(f"HTTP {e.code}: {testo[:300]!r}")
         except urllib.error.URLError as e:
@@ -158,9 +167,15 @@ def chiama(token, params, tentativi=3):
                 sys.exit("Certificato HTTPS non riconosciuto da Python: " + str(e.reason) + "\n"
                          "Probabile antivirus o filtro di rete che ispeziona HTTPS. Soluzione: "
                          "'pip3 install truststore' e rilancia lo script.")
+            log(f"  problema di rete ({e.reason}), tentativo {n}/{tentativi}")
             if n == tentativi:
                 raise RuntimeError(f"Rete: {e}")
-            time.sleep(5 * n)
+            time.sleep(3 * n)
+        except TimeoutError as e:
+            log(f"  nessuna risposta in {TIMEOUT_RICHIESTA} s, tentativo {n}/{tentativi}")
+            if n == tentativi:
+                raise RuntimeError("Timeout: ENTSO-E non risponde")
+            time.sleep(3 * n)
     else:
         raise RuntimeError("Troppi tentativi falliti")
     time.sleep(PAUSA_TRA_RICHIESTE)
@@ -446,13 +461,20 @@ def main():
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                   "dati", "italia_energia.json"))
     ap.add_argument("--ore", type=int, default=24, help="ore di storico (default 24)")
+    ap.add_argument("--max-minuti", type=float, default=0, metavar="MIN",
+                    help="tempo massimo per un giro: poi salva quello che ha (0 = nessun limite)")
     ap.add_argument("--loop", type=int, default=0, metavar="MIN",
                     help="ripeti ogni MIN minuti (0 = un solo giro)")
     a = ap.parse_args()
     token = leggi_token()
 
+    global SCADENZA
+    if not a.max_minuti and os.environ.get("GITHUB_ACTIONS"):
+        a.max_minuti = 7  # su GitHub il lavoro ha 10 minuti: meglio salvare dati parziali che niente
     while True:
+        SCADENZA = time.monotonic() + a.max_minuti * 60 if a.max_minuti else None
         try:
+            log("Inizio raccolta dati da ENTSO-E")
             dati = raccogli(token, a.ore)
             salva(dati, a.out)
             it = dati["italia"]
