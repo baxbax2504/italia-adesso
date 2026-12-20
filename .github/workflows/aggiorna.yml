@@ -31,6 +31,9 @@ jobs:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
         run: |
           mkdir -p sito/dati archivio
+          # parto dai dati gia' pubblicati: se ENTSO-E non risponde, la pagina mostra quelli invece di zeri
+          curl -sf "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/dati/italia_energia.json" \
+               -o sito/dati/italia_energia.json || true
           python entsoe_italia.py --out sito/dati/italia_energia.json --archivio archivio
 
       - name: Salva i giorni nuovi dell'archivio nel repository
@@ -60,4 +63,3 @@ jobs:
           user_name: "github-actions[bot]"
           user_email: "github-actions[bot]@users.noreply.github.com"
           commit_message: "Dati aggiornati"
-
