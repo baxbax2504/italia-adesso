@@ -1,0 +1,6 @@
+# Il token NON deve mai finire su GitHub: va nei Secrets del repository
+token.txt
+log.txt
+dati/
+sito/
+.DS_Store
