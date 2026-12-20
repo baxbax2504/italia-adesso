@@ -30,7 +30,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 # Usa i certificati di sistema (Portachiavi su macOS, archivio di Windows) se e' installato
 # il pacchetto 'truststore' (pip install truststore). Serve quando un antivirus o la rete
@@ -469,6 +469,243 @@ def raccogli(token, ore):
     return risultato
 
 
+# ================================================================ ARCHIVIO
+# Un file per ogni giorno (ora italiana): archivio/AAAA/AAAA-MM-GG.json, piu' archivio/indice.json
+# con i totali di tutti i giorni. Il giorno di ieri viene salvato in automatico; con
+# --recupera-da si riempie l'archivio all'indietro, un mese alla volta.
+
+def offset_roma(t_utc):
+    """Ore di differenza tra Roma e UTC (1 in inverno, 2 in estate). Regola UE, senza librerie."""
+    y = t_utc.year
+    def ultima_domenica(mese):
+        d = datetime(y, mese + 1, 1, tzinfo=timezone.utc) - timedelta(days=1)
+        return d - timedelta(days=(d.weekday() + 1) % 7)
+    inizio = ultima_domenica(3).replace(hour=1)
+    fine = ultima_domenica(10).replace(hour=1)
+    return 2 if inizio <= t_utc < fine else 1
+
+
+def mezzanotte_utc(g):
+    """Istante UTC della mezzanotte italiana del giorno g (date)."""
+    base = datetime(g.year, g.month, g.day, tzinfo=timezone.utc)
+    return base - timedelta(hours=offset_roma(base - timedelta(hours=1)))
+
+
+def oggi_roma():
+    adesso = datetime.now(timezone.utc)
+    return (adesso + timedelta(hours=offset_roma(adesso))).date(), adesso
+
+
+def percorso_giorno(cartella, g):
+    return os.path.join(cartella, f"{g.year:04d}", f"{g.isoformat()}.json")
+
+
+def _orarie(punti, s, e):
+    """Medie orarie tra s ed e: {ora_utc: valore}."""
+    gruppi = {}
+    for t, v in punti.items():
+        if s <= t < e:
+            gruppi.setdefault(t.replace(minute=0), []).append(v)
+    return {h: sum(v) / len(v) for h, v in gruppi.items()}
+
+
+def scarica_periodo(token, a, b):
+    """Tutte le richieste per il periodo [a, b), in parallelo. Ritorna {chiave: valore o eccezione}."""
+    lavori = {}
+    for _, eic in ZONE.values():
+        lavori[("prod", eic)] = (produzione, (token, eic, a, b))
+        lavori[("car", eic)] = (carico, (token, eic, a, b))
+        lavori[("prz", eic)] = (prezzi, (token, eic, a, b))
+    lavori[("car", ITALIA)] = (carico, (token, ITALIA, a, b))
+    for _, eic in ESTERO.values():
+        lavori[("fl", ITALIA, eic)] = (flusso, (token, ITALIA, eic, a, b))
+        lavori[("fl", eic, ITALIA)] = (flusso, (token, eic, ITALIA, a, b))
+        lavori[("prod", eic)] = (produzione, (token, eic, a, b))
+    with ThreadPoolExecutor(max_workers=PARALLELE) as pool:
+        futuri = {k: pool.submit(f, *args) for k, (f, args) in lavori.items()}
+    ris = {}
+    for k, f in futuri.items():
+        try:
+            ris[k] = f.result()
+        except NessunDato:
+            ris[k] = None
+        except SystemExit:
+            raise
+        except Exception as ex:
+            ris[k] = ex
+    return ris
+
+
+def _val(ris, k):
+    v = ris.get(k)
+    return None if v is None or isinstance(v, Exception) else v
+
+
+def costruisci_giorno(ris, g):
+    """Dal risultato di scarica_periodo ricava il file di un giorno (ora italiana)."""
+    s, e = mezzanotte_utc(g), mezzanotte_utc(g + timedelta(days=1))
+    ore = []
+    h = s
+    while h < e:
+        ore.append(h)
+        h += timedelta(hours=1)
+    def serie_oraria(punti, cifre=0):
+        if not punti:
+            return None
+        o = _orarie(punti, s, e)
+        if not o:
+            return None
+        return [round(o[h], cifre) if h in o else None for h in ore] if cifre else \
+               [int(round(o[h])) if h in o else None for h in ore]
+
+    out = {"v": 1, "giorno": g.isoformat(), "ore": [iso(h) for h in ore],
+           "italia": {"mix": {}}, "zone": {}, "estero": {}}
+    mix_it = {}  # fonte -> {ora: MW}
+    zona_carico = {}
+    for sigla, (_, eic) in ZONE.items():
+        z = {}
+        tab = _val(ris, ("prod", eic))
+        if tab:
+            cats = {c for r in tab.values() for c in r}
+            tot = {}
+            for c in cats:
+                o = _orarie({t: r[c] for t, r in tab.items() if c in r}, s, e)
+                for hh, v in o.items():
+                    mix_it.setdefault(c, {})
+                    mix_it[c][hh] = mix_it[c].get(hh, 0.0) + v
+                    if v > 0:
+                        tot[hh] = tot.get(hh, 0.0) + v
+            z["prod"] = [int(round(tot[hh])) if hh in tot else None for hh in ore]
+        car = _val(ris, ("car", eic))
+        z["carico"] = serie_oraria(car)
+        zona_carico[sigla] = _orarie(car, s, e) if car else {}
+        z["prezzo"] = serie_oraria(_val(ris, ("prz", eic)), 2)
+        out["zone"][sigla] = z
+    for c, o in mix_it.items():
+        out["italia"]["mix"][c] = [int(round(o[hh])) if hh in o else None for hh in ore]
+    car_it = _val(ris, ("car", ITALIA))
+    out["italia"]["carico"] = serie_oraria(car_it)
+
+    # scambi e mix dei paesi vicini
+    import_fonti = {}
+    netto_tot = 0.0
+    for sigla, (_, eic) in ESTERO.items():
+        imp = _orarie(_val(ris, ("fl", ITALIA, eic)) or {}, s, e)
+        exp = _orarie(_val(ris, ("fl", eic, ITALIA)) or {}, s, e)
+        netto = {hh: imp.get(hh, 0.0) - exp.get(hh, 0.0) for hh in set(imp) | set(exp)}
+        x = {"netto": [int(round(netto[hh])) if hh in netto else None for hh in ore]} if netto else {}
+        tab = _val(ris, ("prod", eic))
+        if tab:
+            mwh = {}
+            for c in {c for r in tab.values() for c in r}:
+                o = _orarie({t: r[c] for t, r in tab.items() if c in r}, s, e)
+                v = sum(v for v in o.values() if v > 0)
+                if v > 0:
+                    mwh[c] = int(round(v))
+            if mwh:
+                x["mix_MWh"] = mwh
+                quota = {c: v / sum(mwh.values()) for c, v in mwh.items()}
+                imp_pos = sum(v for v in netto.values() if v > 0)
+                for c, q in quota.items():
+                    import_fonti[c] = import_fonti.get(c, 0.0) + imp_pos * q
+        netto_tot += sum(netto.values())
+        out["estero"][sigla] = x
+
+    # totali del giorno
+    fonti = {c: sum(v for v in o.values() if v > 0) for c, o in mix_it.items()}
+    prod = sum(fonti.values())
+    if car_it:
+        cons = sum(_orarie(car_it, s, e).values())
+    else:
+        cons = sum(sum(o.values()) for o in zona_carico.values())
+    # prezzo nazionale orario: media delle zone pesata sul consumo
+    pr_ora = []
+    for hh in ore:
+        num = den = 0.0
+        for sigla, (_, eic) in ZONE.items():
+            pz = _orarie(_val(ris, ("prz", eic)) or {}, s, e).get(hh)
+            w = zona_carico.get(sigla, {}).get(hh, 1.0)
+            if pz is not None:
+                num += pz * w; den += w
+        if den:
+            pr_ora.append(num / den)
+    rinn = sum(v for c, v in fonti.items() if c in RINNOVABILI)
+    out["totali"] = {
+        "produzione_MWh": int(round(prod)), "consumo_MWh": int(round(cons)),
+        "import_netto_MWh": int(round(netto_tot)),
+        "fonti_MWh": {c: int(round(v)) for c, v in sorted(fonti.items(), key=lambda x: -x[1]) if v >= 1},
+        "import_fonti_MWh": {c: int(round(v)) for c, v in sorted(import_fonti.items(), key=lambda x: -x[1]) if v >= 1},
+        "rinnovabili_pct": round(100 * rinn / prod, 1) if prod else None,
+        "prezzo_medio": round(sum(pr_ora) / len(pr_ora), 2) if pr_ora else None,
+        "prezzo_min": round(min(pr_ora), 2) if pr_ora else None,
+        "prezzo_max": round(max(pr_ora), 2) if pr_ora else None,
+        "ore_con_dati": sum(1 for hh in ore if any(hh in o for o in mix_it.values())),
+    }
+    return out
+
+
+def scrivi_json(dati, percorso):
+    os.makedirs(os.path.dirname(os.path.abspath(percorso)), exist_ok=True)
+    tmp = percorso + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(dati, fh, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, percorso)
+
+
+def aggiorna_indice(cartella):
+    """Ricostruisce archivio/indice.json leggendo i totali di tutti i giorni salvati."""
+    giorni = []
+    for anno in sorted(os.listdir(cartella)) if os.path.isdir(cartella) else []:
+        d = os.path.join(cartella, anno)
+        if not (anno.isdigit() and os.path.isdir(d)):
+            continue
+        for f in sorted(os.listdir(d)):
+            if not f.endswith(".json"):
+                continue
+            try:
+                with open(os.path.join(d, f), encoding="utf-8") as fh:
+                    t = json.load(fh).get("totali", {})
+            except Exception:
+                continue
+            giorni.append([f[:-5], round(t.get("produzione_MWh", 0) / 1000, 1),
+                           round(t.get("consumo_MWh", 0) / 1000, 1), t.get("rinnovabili_pct"),
+                           t.get("prezzo_medio"), round(t.get("import_netto_MWh", 0) / 1000, 1),
+                           {c: round(v / 1000, 1) for c, v in t.get("fonti_MWh", {}).items()},
+                           round(t.get("import_fonti_MWh", {}).get("nucleare", 0) / 1000, 1)])
+    scrivi_json({"campi": ["giorno", "produzione_GWh", "consumo_GWh", "rinnovabili_pct",
+                           "prezzo_medio", "import_netto_GWh", "fonti_GWh", "nucleare_importato_GWh"],
+                 "giorni": giorni}, os.path.join(cartella, "indice.json"))
+    return len(giorni)
+
+
+def archivia(token, cartella, da, a, forza=False):
+    """Salva i giorni da 'da' ad 'a' compresi, a blocchi di un mese. Salta quelli gia' presenti."""
+    g = da
+    nuovi = 0
+    while g <= a:
+        fine = min(a, (g.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1))
+        mancanti = [g + timedelta(days=i) for i in range((fine - g).days + 1)
+                    if forza or not os.path.exists(percorso_giorno(cartella, g + timedelta(days=i)))]
+        if mancanti:
+            t0 = time.monotonic()
+            ris = scarica_periodo(token, mezzanotte_utc(mancanti[0]), mezzanotte_utc(mancanti[-1] + timedelta(days=1)))
+            errori = [f"{k}: {v}" for k, v in ris.items() if isinstance(v, Exception)]
+            for gg in mancanti:
+                dati = costruisci_giorno(ris, gg)
+                if dati["totali"]["ore_con_dati"] >= 20:  # non salvo giorni quasi vuoti
+                    scrivi_json(dati, percorso_giorno(cartella, gg))
+                    nuovi += 1
+            log(f"Archivio {mancanti[0]} → {mancanti[-1]}: {len(mancanti)} giorni "
+                f"in {time.monotonic() - t0:.0f} s" + (f", {len(errori)} richieste fallite" if errori else ""))
+            for x in errori[:3]:
+                log("  " + x)
+        g = fine + timedelta(days=1)
+    if nuovi or not os.path.exists(os.path.join(cartella, "indice.json")):
+        n = aggiorna_indice(cartella)
+        log(f"Archivio: {nuovi} giorni nuovi, {n} in totale")
+    return nuovi
+
+
 def salva(dati, percorso):
     os.makedirs(os.path.dirname(os.path.abspath(percorso)), exist_ok=True)
     tmp = percorso + ".tmp"
@@ -482,6 +719,12 @@ def main():
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                   "dati", "italia_energia.json"))
     ap.add_argument("--ore", type=int, default=24, help="ore di storico (default 24)")
+    ap.add_argument("--archivio", metavar="CARTELLA",
+                    help="cartella dell'archivio giornaliero: salva in automatico i giorni passati mancanti")
+    ap.add_argument("--recupera-da", metavar="AAAA-MM-GG",
+                    help="riempie l'archivio da questa data fino a ieri, poi esce (richiede --archivio)")
+    ap.add_argument("--giorni-indietro", type=int, default=7,
+                    help="nel funzionamento normale, quanti giorni recenti controllare nell'archivio (default 7)")
     ap.add_argument("--max-minuti", type=float, default=0, metavar="MIN",
                     help="tempo massimo per un giro: poi salva quello che ha (0 = nessun limite)")
     ap.add_argument("--loop", type=int, default=0, metavar="MIN",
@@ -489,6 +732,13 @@ def main():
     a = ap.parse_args()
     token = leggi_token()
 
+    global SCADENZA
+    if a.recupera_da:
+        if not a.archivio:
+            sys.exit("--recupera-da richiede anche --archivio CARTELLA")
+        ieri = oggi_roma()[0] - timedelta(days=1)
+        archivia(token, a.archivio, date.fromisoformat(a.recupera_da), ieri)
+        return
     global SCADENZA
     if not a.max_minuti and os.environ.get("GITHUB_ACTIONS"):
         a.max_minuti = 7  # su GitHub il lavoro ha 10 minuti: meglio salvare dati parziali che niente
@@ -498,6 +748,11 @@ def main():
             log("Inizio raccolta dati da ENTSO-E")
             dati = raccogli(token, a.ore)
             salva(dati, a.out)
+            if a.archivio:
+                oggi, adesso = oggi_roma()
+                # dopo l'01:00 italiana il giorno prima e' completo: lo salvo (e quelli mancanti recenti)
+                if (adesso + timedelta(hours=offset_roma(adesso))).hour >= 1:
+                    archivia(token, a.archivio, oggi - timedelta(days=a.giorni_indietro), oggi - timedelta(days=1))
             it = dati["italia"]
             log(f"Salvato {a.out} - produzione {it['produzione_MW']:.0f} MW, "
                 f"carico {it['carico_MW']:.0f} MW, rinnovabili {it['rinnovabili_pct']}%, "

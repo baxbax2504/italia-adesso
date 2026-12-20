@@ -10,3 +10,11 @@ dell'elettricità in Italia, per zona di mercato.
 Il token ENTSO-E è salvato nei *Secrets* del repository con il nome `ENTSOE_TOKEN`.
 
 Fonte dei dati: ENTSO-E Transparency Platform.
+
+## Archivio giornaliero
+
+- Ogni giorno, dopo l'01:00 (ora italiana), lo script salva il giorno precedente in `archivio/AAAA/AAAA-MM-GG.json`
+  e aggiorna `archivio/indice.json` con i totali di tutti i giorni.
+- Per riempire l'archivio all'indietro (una volta sola, dal computer di casa):
+
+      python3 entsoe_italia.py --archivio archivio --recupera-da 2021-12-20
