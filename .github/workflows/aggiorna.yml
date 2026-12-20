@@ -1,0 +1,49 @@
+# Ogni 15 minuti: scarica i dati da ENTSO-E e pubblica la pagina su GitHub Pages.
+name: Aggiorna dati e pagina
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # orari in UTC; GitHub puo' partire con qualche minuto di ritardo
+  workflow_dispatch:          # pulsante "Run workflow" per lanciarlo a mano
+  push:
+    branches: [main]
+
+permissions:
+  contents: write   # serve per pubblicare sul ramo gh-pages
+  actions: write    # serve al "keepalive" che evita lo stop dopo 60 giorni
+
+concurrency:
+  group: aggiorna
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Scarica i dati da ENTSO-E
+        env:
+          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
+        run: |
+          mkdir -p sito/dati
+          python entsoe_italia.py --out sito/dati/italia_energia.json
+          cp index.html sito/
+
+      - name: Pubblica su GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./sito
+          force_orphan: true          # tiene solo l'ultima versione: il repository non cresce
+          user_name: "github-actions[bot]"
+          user_email: "github-actions[bot]@users.noreply.github.com"
+          commit_message: "Dati aggiornati"
+
+      - name: Evita che GitHub sospenda la pianificazione dopo 60 giorni
+        uses: gautamkrishnar/keepalive-workflow@v2
