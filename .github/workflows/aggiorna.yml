@@ -3,7 +3,7 @@ name: Aggiorna dati e pagina
 
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"   # orari in UTC; GitHub puo' partire con qualche minuto di ritardo
+    - cron: "7,22,37,52 * * * *"   # minuti "storti": meno affollati, meno ritardi (orari in UTC)
   workflow_dispatch:          # pulsante "Run workflow" per lanciarlo a mano
   push:
     branches: [main]
@@ -20,9 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -55,11 +55,14 @@ jobs:
           cp -r archivio sito/
 
       - name: Pubblica su GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./sito
-          force_orphan: true          # tiene solo l'ultima versione: il ramo gh-pages non cresce
-          user_name: "github-actions[bot]"
-          user_email: "github-actions[bot]@users.noreply.github.com"
-          commit_message: "Dati aggiornati"
+        # semplici comandi git, senza azioni esterne su Node.js
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd sito
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Dati aggiornati"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
