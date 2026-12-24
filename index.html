@@ -155,7 +155,6 @@ footer{color:var(--ink3);font-size:12px;margin-top:22px;line-height:1.6}
 .avviso{background:#2a2110;box-shadow:0 0 0 1px #5a4413;color:#f6d58a;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px}
 .vuoto{color:var(--ink2);padding:36px 0;text-align:center}
 .zone:focus-visible{outline:none;stroke:#fff;stroke-width:2.2}
-.conf{margin-top:18px;border-top:1px solid var(--grid);padding-top:14px}
 .conf .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px}
 .conf .k{color:var(--ink2);font-size:12px}.conf .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
 .conf .p{color:var(--ink3);font-size:12px}
@@ -242,6 +241,8 @@ footer{color:var(--ink3);font-size:12px;margin-top:22px;line-height:1.6}
   </div>
 </div>
 
+<section class="card fade conf" id="conf" style="margin-bottom:16px;display:none"></section>
+
 <div class="card fade" style="margin-bottom:16px">
   <div class="head">
     <div><h2 id="day-t">Oggi, ora per ora</h2><p class="sub" id="day-s">Produzione per fonte e consumo, dalla mezzanotte a adesso</p></div>
@@ -261,7 +262,6 @@ footer{color:var(--ink3);font-size:12px;margin-top:22px;line-height:1.6}
       <div class="zmix" id="daymix"></div>
     </div>
   </div>
-  <div class="conf" id="conf" style="display:none"></div>
 </div>
 
 <div class="grid2">
@@ -701,6 +701,11 @@ function renderDay(){
 
 /* ---------- oggi contro un anno fa (364 giorni: stesso giorno della settimana) ---------- */
 const giorniDa=(g,n)=>new Date(Date.parse(g+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
+const giornoRif=g=>{ // stesso giorno della settimana, ma nelle feste conta la data
+  const r=giorniDa(g,-364), festa=x=>{const m=x.slice(5);return m>='12-24'||m<='01-06'||['04-25','05-01','06-02','08-15','11-01','12-08'].includes(m);};
+  if(!festa(g)&&!festa(r))return r;
+  const m=g.slice(5)==='02-29'?'02-28':g.slice(5);return (g.slice(0,4)-1)+'-'+m;
+};
 const oggiISO=()=>new Date(+P(D.aggiornato)).toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
 const cacheGiorni={};
 async function giornoArchivio(g){
@@ -710,7 +715,8 @@ async function giornoArchivio(g){
 function prezzoMedio(prz,car,n){let a=0,b=0;for(const z of ORDER)for(let h=0;h<n;h++){const p=(prz[z]||[])[h],w=(car[z]||[])[h]||1;if(p!=null){a+=p*w;b+=w;}}return b?a/b:null;}
 async function renderConfronto(){
   const box=document.getElementById('conf'); if(!A){return;}
-  const {oggi,loadMap}=dayData(), n=oggi.length, rif=giorniDa(oggiISO(),-364);
+  const {oggi:tutte,loadMap}=dayData(), rif=giornoRif(oggiISO());
+  const fin=tutte.findIndex(p=>loadMap[p.t]==null), oggi=fin>=2?tutte.slice(0,fin):tutte, n=oggi.length; // solo ore con produzione e consumo
   if(n<2||(A.sospetti||[]).includes(rif)){box.style.display='none';return;}
   let d;try{d=await giornoArchivio(rif);}catch(e){box.style.display='none';return;}
   const somma=(a,m)=>a.slice(0,m).reduce((x,v)=>x+(v||0),0), r={};FUELS.forEach(f=>r[f.k]=0);
@@ -724,7 +730,7 @@ async function renderConfronto(){
   const p1=prezzoMedio(pz,cz,n),p0=prezzoMedio(pr,cr,n);
   const var_=(a,b)=>a==null||!b?'n.d.':`${a>=b?'+':'−'}${Math.abs(100*(a-b)/b).toLocaleString('it-IT',{maximumFractionDigits:0})}%`;
   const cella=(k,v,p)=>`<div><div class="k">${k}</div><div class="v">${v}</div><div class="p">${p}</div></div>`;
-  box.innerHTML=`<div class="sub" style="margin:0">Le prime ${n} ore di oggi a confronto con ${giornoLungo(rif)}</div><div class="cg">`+
+  box.innerHTML=`<h2>Rispetto a un anno fa</h2><p class="sub">Le prime ${n} ore di oggi a confronto con le stesse ore di ${giornoLungo(rif)}</p><div class="cg">`+
     cella('Consumo',var_(cons,consR),`${fmt0(consR/1000)} GWh allora`)+
     cella('Gas',var_(o.gas,r.gas),`${fmt0(r.gas/1000)} GWh allora`)+
     cella('Rinnovabili',Math.round(ren(o))+'%',`${Math.round(ren(r))}% allora`)+
