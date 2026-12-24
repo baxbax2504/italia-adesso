@@ -16,6 +16,8 @@ USO
   python3 entsoe_italia.py                  -> un giro, scrive dati/italia_energia.json
   python3 entsoe_italia.py --loop 15        -> ripete ogni 15 minuti
   python3 entsoe_italia.py --out /percorso/file.json --ore 48
+  python3 entsoe_italia.py --archivio archivio --recupera-da 2021-12-20   -> riempie l'archivio
+  python3 entsoe_italia.py --archivio archivio --ripara                   -> completa i giorni con buchi
 """
 
 import argparse
@@ -79,7 +81,11 @@ FONTI = {
 RINNOVABILI = {"biomasse", "geotermico", "idro", "solare", "eolico", "altre_rinnovabili"}
 
 PAUSA_TRA_RICHIESTE = 0.3  # secondi; il limite ENTSO-E e' 400 richieste/minuto
-PARALLELE = 8               # richieste contemporanee (ben sotto il limite di ENTSO-E)
+PARALLELE = 6               # richieste contemporanee (ben sotto il limite di ENTSO-E)
+ETA_MASSIMA_RIUSO = timedelta(hours=3)     # oltre, un dato vecchio non viene piu' riproposto
+MIX_ESTERO_OGNI = timedelta(minutes=50)    # il mix dei paesi vicini cambia piano: basta una volta l'ora
+SCARTO_ISTANTE = 5.0                       # % massima tra produzione+import e consumo per dirsi "coerente"
+SENZA_MIX = {"MT"}                         # Malta non pubblica la produzione per fonte
 TIMEOUT_RICHIESTA = 25      # secondi di attesa massima per una singola risposta
 SCADENZA = None             # istante (time.monotonic) oltre il quale si salta il resto e si salva cio' che c'e'
 
@@ -143,6 +149,7 @@ def chiama(token, params, tentativi=2):
         raise RuntimeError("tempo massimo superato, richiesta saltata")
     q = dict(params, securityToken=token)
     url = API_URL + "?" + urllib.parse.urlencode(q)
+    codice = None
     for n in range(1, tentativi + 1):
         try:
             t_inizio = time.monotonic()
@@ -160,7 +167,8 @@ def chiama(token, params, tentativi=2):
             if e.code == 401:
                 sys.exit("Token rifiutato (401): controlla ENTSOE_TOKEN.")
             if e.code == 429 or e.code >= 500:
-                log(f"  ENTSO-E ha risposto {e.code}, riprovo")
+                codice = e.code
+                log(f"  ENTSO-E ha risposto {e.code} ({params.get('documentType')})")
                 time.sleep(3 * n)
                 continue
             raise RuntimeError(f"HTTP {e.code}: {testo[:300]!r}")
@@ -179,7 +187,7 @@ def chiama(token, params, tentativi=2):
                 raise RuntimeError("Timeout: ENTSO-E non risponde")
             time.sleep(3 * n)
     else:
-        raise RuntimeError("Troppi tentativi falliti")
+        raise RuntimeError(f"ENTSO-E ha risposto {codice}")
     time.sleep(PAUSA_TRA_RICHIESTE)
 
     root = senza_ns(ET.fromstring(testo))
@@ -318,154 +326,277 @@ def a_orario(punti):
     return [[iso(h), round(sum(v) / len(v), 1)] for h, v in sorted(gruppi.items())]
 
 
-def raccogli(token, ore):
+def leggi_iso(testo):
+    try:
+        return parse_dt(testo)
+    except (TypeError, ValueError):
+        return None
+
+
+def esegui(lavori):
+    """
+    Esegue le richieste in parallelo; quelle fallite vengono ritentate con calma (2 alla volta)
+    se resta tempo. Ritorna {chiave: valore, None se ENTSO-E non ha dati, oppure eccezione}.
+    """
+    def giro(chiavi, quante):
+        with ThreadPoolExecutor(max_workers=quante) as pool:
+            futuri = {k: pool.submit(lavori[k][0], *lavori[k][1]) for k in chiavi}
+        for k, f in futuri.items():
+            try:
+                ris[k] = f.result()
+            except NessunDato:
+                ris[k] = None
+            except Exception as ex:
+                ris[k] = ex
+    ris = {}
+    giro(list(lavori), PARALLELE)
+    falliti = [k for k, v in ris.items() if isinstance(v, Exception)]
+    if falliti and len(falliti) < len(lavori) and not (SCADENZA and time.monotonic() > SCADENZA - 60):
+        log(f"{len(falliti)} richieste fallite su {len(lavori)}: le ritento")
+        time.sleep(5)
+        giro(falliti, 2)
+    restano = sum(isinstance(v, Exception) for v in ris.values())
+    log(f"{len(lavori) - restano} richieste riuscite su {len(lavori)}")
+    return ris
+
+
+def quota_rinnovabili(mix):
+    prod = sum(v for v in mix.values() if v > 0)
+    return round(100 * sum(v for c, v in mix.items() if c in RINNOVABILI and v > 0) / prod, 1) if prod else None
+
+
+def recente(istante, adesso):
+    t = leggi_iso(istante)
+    return t is not None and adesso - t <= ETA_MASSIMA_RIUSO
+
+
+def valore_a(punti, t, entro=timedelta(hours=3)):
+    """Ultimo valore pubblicato fino all'istante t: (istante, valore), oppure (None, None)."""
+    q, v = ultimo(punti or {}, entro=t)
+    return (q, v) if q and t - q <= entro else (None, None)
+
+
+def scegli_istante(tabelle, fissa, carico_it, saldo):
+    """
+    Sceglie il quarto d'ora da mostrare. Gli ultimi pubblicati sono spesso parziali: si prende il piu'
+    recente in cui produzione + saldo estero e' vicina al consumo, cosi' tutti i numeri della pagina
+    si riferiscono allo stesso momento e tornano tra loro. Ritorna (istante, scarto %).
+    tabelle: produzione delle zone arrivate ora; fissa: MW delle zone riusate dal giro precedente;
+    saldo: funzione istante -> MW importati al netto (None se manca un paese).
+    """
+    if not tabelle:
+        return None, None
+    fine = min(ultimo_completo(t) for t in tabelle)
+    comuni = set(tabelle[0]).intersection(*tabelle[1:])
+    candidati = sorted((t for t in comuni if fine - timedelta(hours=2) <= t <= fine), reverse=True)
+    if not candidati:
+        return None, None
+    migliore = (None, None)
+    for t in candidati:
+        c, n = valore_a(carico_it, t, timedelta(hours=1))[1], saldo(t)
+        if not c or n is None:
+            continue
+        p = fissa + sum(v for tab in tabelle for v in tab[t].values())
+        scarto = round(100 * (p + n - c) / c, 1)
+        if abs(scarto) <= SCARTO_ISTANTE:
+            return t, scarto
+        if migliore[0] is None or abs(scarto) < abs(migliore[1]):
+            migliore = (t, scarto)
+    return migliore if migliore[0] else (candidati[0], None)
+
+
+def raccogli(token, ore, prima=None):
+    """
+    Un giro completo. 'prima' e' il JSON del giro precedente: se una richiesta fallisce si riusa
+    l'ultimo valore valido di quella zona (o paese), segnandolo in "riusati". I totali nazionali
+    si pubblicano solo se ci sono tutte e 7 le zone: meglio "non disponibile" che un numero falso.
+    """
+    prima = prima or {}
+    p_zone, p_estero, p_italia = (prima.get(k) or {} for k in ("zone", "estero", "italia"))
     adesso = datetime.now(timezone.utc).replace(second=0, microsecond=0)
     t0 = (adesso - timedelta(hours=ore)).replace(minute=0)
     t1 = adesso
-    # prezzi: da inizio di oggi fino a fine domani
-    p0 = adesso.replace(hour=0, minute=0) - timedelta(hours=1)
-    p1 = p0 + timedelta(days=2, hours=1)
+    oggi = oggi_roma()[0]
+    p0, p1 = mezzanotte_utc(oggi), mezzanotte_utc(oggi + timedelta(days=2))
+    ultima_ora_domani = iso(p1 - timedelta(hours=1))
 
     risultato = {"aggiornato": iso(adesso), "fonte": "ENTSO-E Transparency Platform",
-                 "zone": {}, "italia": {}, "estero": {}, "errori": []}
+                 "zone": {}, "italia": {}, "estero": {}, "errori": [], "riusati": []}
 
-    # Tutte le richieste partono insieme (in parallelo): da server lontani, come quelli di
-    # GitHub, ENTSO-E risponde lentamente e una alla volta non si finirebbe in tempo.
+    def prezzi_gia_noti(sigla):
+        """I prezzi del giorno prima non cambiano: se ho gia' quelli di domani non li richiedo."""
+        serie_p = (p_zone.get(sigla) or {}).get("prezzi_15") or []
+        return bool(serie_p) and serie_p[0][0] == iso(p0) and serie_p[-1][0] >= ultima_ora_domani
+
+    def mix_ancora_buono(sigla):
+        t = leggi_iso((p_estero.get(sigla) or {}).get("mix_scaricato"))
+        return t is not None and adesso - t < MIX_ESTERO_OGNI
+
     lavori = {}
-    for _, eic in ZONE.values():
+    for sigla, (_, eic) in ZONE.items():
         lavori[("prod", eic)] = (produzione, (token, eic, t0, t1))
         lavori[("car", eic)] = (carico, (token, eic, t0, t1))
-        lavori[("prz", eic)] = (prezzi, (token, eic, p0, p1))
+        if not prezzi_gia_noti(sigla):
+            lavori[("prz", eic)] = (prezzi, (token, eic, p0, p1))
     lavori[("car", ITALIA)] = (carico, (token, ITALIA, t0, t1))
-    for _, eic in ESTERO.values():
+    for sigla, (_, eic) in ESTERO.items():
         lavori[("fl", ITALIA, eic)] = (flusso, (token, ITALIA, eic, t0, t1))
         lavori[("fl", eic, ITALIA)] = (flusso, (token, eic, ITALIA, t0, t1))
-        lavori[("prod", eic)] = (produzione, (token, eic, t0, t1))
-    with ThreadPoolExecutor(max_workers=PARALLELE) as pool:
-        futuri = {k: pool.submit(f, *args) for k, (f, args) in lavori.items()}
-    log(f"{len(futuri)} richieste completate")
+        if sigla not in SENZA_MIX and not mix_ancora_buono(sigla):
+            lavori[("prod", eic)] = (produzione, (token, eic, t0, t1))
+    ris = esegui(lavori)
 
-    def R(chiave):
-        """Risultato di una richiesta: il valore, oppure rilancia NessunDato/errore."""
-        return futuri[chiave].result()
+    def errore(chiave, nome):
+        v = ris.get(chiave)
+        if isinstance(v, Exception):
+            risultato["errori"].append(f"{nome}: {v}")
+            return True
+        return False
 
-    tot_fonti, tot_carico = {}, 0.0
-    storico_mix = {}  # ora ISO -> {fonte: MW} sommato su tutta l'Italia
+    def riusa(dest, vecchio, campi, istante, nome):
+        """Copia dal giro precedente i campi indicati, se il dato non e' troppo vecchio."""
+        if vecchio and recente(vecchio.get(istante), adesso):
+            for c in campi:
+                if c in vecchio:
+                    dest[c] = vecchio[c]
+            risultato["riusati"].append({"dato": nome, "istante": vecchio[istante]})
+
+    # ------------------------------------------------ istante comune a tutta la pagina
+    tabelle, fissa = [], 0.0
+    for sigla, (_, eic) in ZONE.items():
+        tab, vz = _val(ris, ("prod", eic)), p_zone.get(sigla) or {}
+        if tab:
+            tabelle.append(tab)
+        elif recente(vz.get("istante"), adesso):
+            fissa += sum(vz["mix_MW"].values())
+
+    def saldo(t):
+        tot = 0.0
+        for sigla, (_, eic) in ESTERO.items():
+            a, b = ris.get(("fl", ITALIA, eic)), ris.get(("fl", eic, ITALIA))
+            if isinstance(a, Exception) or isinstance(b, Exception) or not (a or b):
+                n = (p_estero.get(sigla) or {}).get("netto_MW")
+                if n is None:
+                    return None
+                tot += n
+            else:
+                tot += (valore_a(a, t)[1] or 0.0) - (valore_a(b, t)[1] or 0.0)
+        return tot
+
+    istante, scarto = scegli_istante(tabelle, fissa, _val(ris, ("car", ITALIA)), saldo)
+    limite = istante or adesso
+
+    # ------------------------------------------------ zone italiane
     for sigla, (nome, eic) in ZONE.items():
-        z = {"nome": nome}
-        try:
-            tab = R(("prod", eic))
-            t = ultimo_completo(tab)
-            if t:
-                mix = {k: round(v, 1) for k, v in sorted(tab[t].items())}
-                prod = sum(v for v in mix.values() if v > 0)
-                rinn = sum(v for k, v in mix.items() if k in RINNOVABILI and v > 0)
-                z.update(istante=iso(t), mix_MW=mix, produzione_MW=round(prod, 1),
-                         rinnovabili_pct=round(100 * rinn / prod, 1) if prod else None)
-                for k, v in mix.items():
-                    tot_fonti[k] = tot_fonti.get(k, 0.0) + v
-                z["storico_produzione"] = a_orario(
-                    {tt: sum(x for x in r.values() if x > 0) for tt, r in tab.items()})
-                # storico nazionale per fonte: medie orarie della zona, sommate tra zone
-                cats = {c for r in tab.values() for c in r}
-                for c in cats:
-                    for h, v in a_orario({tt: r[c] for tt, r in tab.items() if c in r}):
-                        riga = storico_mix.setdefault(h, {})
-                        riga[c] = round(riga.get(c, 0.0) + v, 1)
-        except NessunDato:
-            pass
-        except Exception as e:
-            risultato["errori"].append(f"{sigla} produzione: {e}")
+        z, vz = {"nome": nome}, p_zone.get(sigla) or {}
+        errore(("prod", eic), f"{sigla} produzione")
+        tab = _val(ris, ("prod", eic))
+        t = (istante if istante in tab else ultimo_completo(tab)) if tab else None
+        if t:
+            mix = {k: round(v, 1) for k, v in sorted(tab[t].items())}
+            z.update(istante=iso(t), mix_MW=mix,
+                     produzione_MW=round(sum(v for v in mix.values() if v > 0), 1),
+                     rinnovabili_pct=quota_rinnovabili(mix))
+            per_ora = {}
+            for c in {c for r in tab.values() for c in r}:
+                for h, v in a_orario({tt: r[c] for tt, r in tab.items() if c in r and tt <= t}):
+                    per_ora.setdefault(h, {})[c] = v
+            z["storico_mix"] = [[h, per_ora[h]] for h in sorted(per_ora)]
+        else:
+            riusa(z, vz, ("istante", "mix_MW", "produzione_MW", "rinnovabili_pct", "storico_mix"),
+                  "istante", f"{nome}, produzione")
 
-        try:
-            pts = R(("car", eic))
-            t, v = ultimo(pts)
-            if t:
-                z["carico_MW"] = round(v, 1)
-                tot_carico += v
-                z["storico_carico"] = a_orario(pts)
-        except NessunDato:
-            pass
-        except Exception as e:
-            risultato["errori"].append(f"{sigla} carico: {e}")
+        errore(("car", eic), f"{sigla} carico")
+        pts = _val(ris, ("car", eic))
+        t, v = valore_a(pts, limite)
+        if t:
+            z.update(carico_MW=round(v, 1), carico_istante=iso(t),
+                     storico_carico=a_orario({q: x for q, x in pts.items() if q <= limite}))
+        else:
+            riusa(z, vz, ("carico_MW", "carico_istante", "storico_carico"), "carico_istante", f"{nome}, consumo")
 
-        try:
-            pts = R(("prz", eic))
-            t, v = ultimo(pts, entro=adesso)
-            if t:
-                z["prezzo_EUR_MWh"] = round(v, 2)
-            z["prezzi"] = a_orario(pts)
-        except NessunDato:
-            pass
-        except Exception as e:
-            risultato["errori"].append(f"{sigla} prezzi: {e}")
-
+        errore(("prz", eic), f"{sigla} prezzi")
+        pts = _val(ris, ("prz", eic))
+        serie_p = [[iso(t), round(v, 2)] for t, v in sorted(pts.items())] if pts else \
+                  [p for p in vz.get("prezzi_15") or [] if p[0] >= iso(p0)]
+        if serie_p:
+            valide = {parse_dt(t): v for t, v in serie_p}
+            t, v = ultimo(valide, entro=adesso)
+            if t and adesso - t < timedelta(hours=1):
+                z["prezzo_EUR_MWh"] = v
+            z["prezzi_15"] = serie_p
+            z["prezzi"] = a_orario(valide)
         risultato["zone"][sigla] = z
 
-    prod_it = sum(v for v in tot_fonti.values() if v > 0)
-    rinn_it = sum(v for k, v in tot_fonti.items() if k in RINNOVABILI and v > 0)
-    risultato["italia"] = {
-        "mix_MW": {k: round(v, 1) for k, v in sorted(tot_fonti.items(), key=lambda x: -x[1])},
-        "produzione_MW": round(prod_it, 1),
-        "carico_MW": round(tot_carico, 1),
-        "rinnovabili_pct": round(100 * rinn_it / prod_it, 1) if prod_it else None,
-        "storico_mix": [[h, storico_mix[h]] for h in sorted(storico_mix)],
-    }
+    # ------------------------------------------------ Italia intera
+    zone = risultato["zone"]
+    it = risultato["italia"]
+    mancanti = [z["nome"] for z in zone.values() if not z.get("mix_MW")]
+    it["completo"], it["zone_mancanti"] = not mancanti, mancanti
+    if not mancanti:
+        tot = {}
+        for z in zone.values():
+            for c, v in z["mix_MW"].items():
+                tot[c] = tot.get(c, 0.0) + v
+        it.update(mix_MW={c: round(v, 1) for c, v in sorted(tot.items(), key=lambda x: -x[1])},
+                  produzione_MW=round(sum(v for v in tot.values() if v > 0), 1),
+                  rinnovabili_pct=quota_rinnovabili(tot),
+                  istante=min(z["istante"] for z in zone.values()))
+    # storico nazionale: solo le ore in cui ci sono tutte le zone
+    storici = [dict(map(tuple, z.get("storico_mix") or [])) for z in zone.values()]
+    comuni = set(storici[0]).intersection(*storici[1:])
+    it["storico_mix"] = []
+    for h in sorted(comuni):
+        riga = {}
+        for st in storici:
+            for c, v in st[h].items():
+                riga[c] = round(riga.get(c, 0.0) + v, 1)
+        it["storico_mix"].append([h, riga])
 
-    # Consumo nazionale: lo chiediamo per l'Italia intera, perche' non tutte le zone
-    # pubblicano il proprio carico (la somma delle zone puo' risultare incompleta).
-    try:
-        pts = R(("car", ITALIA))
-        t, v = ultimo(pts)
-        if t:
-            risultato["italia"]["carico_MW"] = round(v, 1)
-            risultato["italia"]["carico_somma_zone_MW"] = round(tot_carico, 1)
-            risultato["italia"]["storico_carico"] = a_orario(pts)
-    except NessunDato:
-        pass
-    except Exception as e:
-        risultato["errori"].append(f"IT carico: {e}")
+    errore(("car", ITALIA), "Italia consumo")
+    pts = _val(ris, ("car", ITALIA))
+    t, v = valore_a(pts, limite)
+    if t:
+        it.update(carico_MW=round(v, 1), carico_istante=iso(t),
+                  storico_carico=a_orario({q: x for q, x in pts.items() if q <= limite}))
+    else:
+        riusa(it, p_italia, ("carico_MW", "carico_istante", "storico_carico"), "carico_istante", "Italia, consumo")
 
-    netto_tot = 0.0
+    # ------------------------------------------------ scambi con l'estero
     for sigla, (nome, eic) in ESTERO.items():
-        e = {"nome": nome}
-        try:
-            imp = R(("fl", ITALIA, eic))
-        except NessunDato:
-            imp = {}
-        except Exception as ex:
-            risultato["errori"].append(f"{sigla} import: {ex}"); imp = {}
-        try:
-            exp = R(("fl", eic, ITALIA))
-        except NessunDato:
-            exp = {}
-        except Exception as ex:
-            risultato["errori"].append(f"{sigla} export: {ex}"); exp = {}
-        ti, vi = ultimo(imp)
-        te, ve = ultimo(exp)
-        if ti or te:
-            vi, ve = vi or 0.0, ve or 0.0
-            e.update(import_MW=round(vi, 1), export_MW=round(ve, 1),
-                     netto_MW=round(vi - ve, 1),  # positivo = l'Italia importa
-                     istante=iso(max(t for t in (ti, te) if t)))
-            netto_tot += vi - ve
+        e, ve = {"nome": nome}, p_estero.get(sigla) or {}
+        k_imp, k_exp = ("fl", ITALIA, eic), ("fl", eic, ITALIA)
+        fallito = [errore(k_imp, f"{sigla} import"), errore(k_exp, f"{sigla} export")]
+        imp, exp = _val(ris, k_imp) or {}, _val(ris, k_exp) or {}
+        if not any(fallito) and (imp or exp):
+            # stesso istante per le due direzioni, altrimenti il saldo non ha senso
+            t = min(limite, *(max(x) for x in (imp, exp) if x))
+            vi, vx = valore_a(imp, t)[1] or 0.0, valore_a(exp, t)[1] or 0.0
+            e.update(import_MW=round(vi, 1), export_MW=round(vx, 1), netto_MW=round(vi - vx, 1), istante=iso(t))
+        else:
+            riusa(e, ve, ("import_MW", "export_MW", "netto_MW", "istante"), "istante", f"{nome}, scambi")
+
         # mix di produzione del paese: serve a stimare da quali fonti arriva cio' che importiamo
-        try:
-            tab = R(("prod", eic))
-            tt = ultimo_completo(tab)
-            if tt:
-                mix = {c: round(v, 1) for c, v in sorted(tab[tt].items())}
-                prod = sum(v for v in mix.values() if v > 0)
-                e.update(mix_MW=mix, mix_istante=iso(tt), produzione_MW=round(prod, 1),
-                         rinnovabili_pct=round(100 * sum(v for c, v in mix.items()
-                                               if c in RINNOVABILI and v > 0) / prod, 1) if prod else None)
-        except NessunDato:
-            pass
-        except Exception as ex:
-            risultato["errori"].append(f"{sigla} mix: {ex}")
+        campi_mix = ("mix_MW", "mix_istante", "mix_scaricato", "produzione_MW", "rinnovabili_pct")
+        if ("prod", eic) in ris:
+            errore(("prod", eic), f"{sigla} mix")
+            tab = _val(ris, ("prod", eic))
+            t = ultimo_completo(tab) if tab else None
+            if t:
+                mix = {c: round(v, 1) for c, v in sorted(tab[t].items())}
+                e.update(mix_MW=mix, mix_istante=iso(t), mix_scaricato=iso(adesso),
+                         produzione_MW=round(sum(v for v in mix.values() if v > 0), 1),
+                         rinnovabili_pct=quota_rinnovabili(mix))
+            else:
+                riusa(e, ve, campi_mix, "mix_istante", f"{nome}, fonti")
+        elif sigla not in SENZA_MIX:
+            e.update({c: ve[c] for c in campi_mix if c in ve})  # preso meno di un'ora fa
         risultato["estero"][sigla] = e
-    risultato["italia"]["import_netto_MW"] = round(netto_tot, 1)
-    log("Scambi con l'estero: ok")
+    noti = [e["netto_MW"] for e in risultato["estero"].values() if "netto_MW" in e]
+    if scarto is not None:
+        it["scarto_pct"] = scarto  # produzione + import rispetto al consumo: controllo di coerenza
+    it["estero_completo"] = len(noti) == len(ESTERO)
+    it["import_netto_MW"] = round(sum(noti), 1) if it["estero_completo"] else None
     return risultato
 
 
@@ -520,20 +651,9 @@ def scarica_periodo(token, a, b):
     for _, eic in ESTERO.values():
         lavori[("fl", ITALIA, eic)] = (flusso, (token, ITALIA, eic, a, b))
         lavori[("fl", eic, ITALIA)] = (flusso, (token, eic, ITALIA, a, b))
-        lavori[("prod", eic)] = (produzione, (token, eic, a, b))
-    with ThreadPoolExecutor(max_workers=PARALLELE) as pool:
-        futuri = {k: pool.submit(f, *args) for k, (f, args) in lavori.items()}
-    ris = {}
-    for k, f in futuri.items():
-        try:
-            ris[k] = f.result()
-        except NessunDato:
-            ris[k] = None
-        except SystemExit:
-            raise
-        except Exception as ex:
-            ris[k] = ex
-    return ris
+        if eic != ESTERO["MT"][1]:
+            lavori[("prod", eic)] = (produzione, (token, eic, a, b))
+    return esegui(lavori)
 
 
 def _val(ris, k):
@@ -644,6 +764,93 @@ def costruisci_giorno(ris, g):
     return out
 
 
+def lacune(d):
+    """Pezzi mancanti in un giorno d'archivio (zone o paesi per cui una richiesta era fallita)."""
+    out = []
+    for sigla, z in d["zone"].items():
+        for campo in ("prod", "carico", "prezzo"):
+            v = z.get(campo)
+            if not v or any(x is None for x in v):
+                out.append(f"{sigla} {campo}")
+    for sigla, e in d["estero"].items():
+        if not e.get("netto"):
+            out.append(f"{sigla} scambi")
+        if sigla not in SENZA_MIX and not e.get("mix_MWh"):
+            out.append(f"{sigla} mix")
+    return out
+
+
+def bilancio(d):
+    """
+    Controllo di qualita': produzione + saldo estero deve essere circa uguale al consumo.
+    Ritorna (scarto % del giorno, ore con scarto oltre SCARTO_ORA). Scarti grandi = dato errato alla fonte.
+    """
+    car = d["italia"].get("carico") or []
+    p_tot = c_tot = 0.0
+    storte = 0
+    for h, c in enumerate(car):
+        if not c:
+            continue
+        p = sum(v[h] or 0 for v in d["italia"]["mix"].values())
+        p += sum((e["netto"][h] or 0) for e in d["estero"].values() if e.get("netto"))
+        p_tot += p
+        c_tot += c
+        if abs(p - c) > SCARTO_ORA * c:
+            storte += 1
+    return (round(100 * (p_tot - c_tot) / c_tot, 1) if c_tot else None), storte
+
+
+SCARTO_ORA = 0.12      # scarto orario oltre il quale l'ora e' sospetta (di norma sta entro il 5%)
+SCARTO_GIORNO = 6.0    # idem sul giorno intero, in %
+GRUPPI_RECORD = {      # come nella pagina
+    "gas": ["gas"], "solare": ["solare"], "eolico": ["eolico"], "idro": ["idro"],
+    "fossili": ["carbone", "petrolio"], "biogeo": ["biomasse", "geotermico", "altre_rinnovabili"],
+}
+
+
+def calcola_record(giorni):
+    """Primati dell'archivio, esclusi i giorni con dati sospetti e quelli subito accanto."""
+    sospetti = set()
+    for d, scarto, storte in giorni:
+        if scarto is None or abs(scarto) > SCARTO_GIORNO or storte >= 2:
+            g = date.fromisoformat(d["giorno"])
+            sospetti.update((g + timedelta(days=k)).isoformat() for k in (-1, 0, 1))
+    rec = {"fonti": {}, "altri": {}}
+
+    def prova(dove, chiave, valore, quando, minimo=False, **extra):
+        if valore is None:
+            return
+        r = dove.get(chiave)
+        if r is None or (valore < r["valore"] if minimo else valore > r["valore"]):
+            dove[chiave] = dict(valore=valore, quando=quando, **extra)
+
+    n = 0
+    for d, _, _ in giorni:
+        g = d["giorno"]
+        if g in sospetti:
+            continue
+        n += 1
+        ore, t, mix = d["ore"], d["totali"], d["italia"]["mix"]
+        for k, fonti in GRUPPI_RECORD.items():
+            r = rec["fonti"].setdefault(k, {})
+            for h, o in enumerate(ore):
+                prova(r, "ora", sum(max(0, mix[c][h] or 0) for c in fonti if c in mix), o)
+            prova(r, "giorno", sum(t["fonti_MWh"].get(c, 0) for c in fonti), g)
+        a = rec["altri"]
+        for o, c in zip(ore, d["italia"].get("carico") or []):
+            prova(a, "consumo_max", c, o)
+            prova(a, "consumo_min", c, o, minimo=True)
+        prova(a, "rinnovabili_max", t.get("rinnovabili_pct"), g)
+        prova(a, "rinnovabili_min", t.get("rinnovabili_pct"), g, minimo=True)
+        prova(a, "prezzo_giorno_max", t.get("prezzo_medio"), g)
+        prova(a, "prezzo_giorno_min", t.get("prezzo_medio"), g, minimo=True)
+        prova(a, "import_giorno_max", t.get("import_netto_MWh"), g)
+        prova(a, "nucleare_giorno_max", (t.get("import_fonti_MWh") or {}).get("nucleare"), g)
+    rec["giorni_usati"] = n
+    rec["giorni_esclusi"] = sorted(sospetti & {d["giorno"] for d, _, _ in giorni})
+    return rec
+
+
 def scrivi_json(dati, percorso):
     os.makedirs(os.path.dirname(os.path.abspath(percorso)), exist_ok=True)
     tmp = percorso + ".tmp"
@@ -652,57 +859,104 @@ def scrivi_json(dati, percorso):
     os.replace(tmp, percorso)
 
 
+VERSIONE_INDICE = 2
+
+
+def leggi_json(percorso):
+    try:
+        with open(percorso, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return None
+
+
 def aggiorna_indice(cartella):
-    """Ricostruisce archivio/indice.json leggendo i totali di tutti i giorni salvati."""
-    giorni = []
+    """Ricostruisce indice.json (totali di ogni giorno) e record.json leggendo tutto l'archivio."""
+    righe, giorni = [], []
     for anno in sorted(os.listdir(cartella)) if os.path.isdir(cartella) else []:
-        d = os.path.join(cartella, anno)
-        if not (anno.isdigit() and os.path.isdir(d)):
+        cart = os.path.join(cartella, anno)
+        if not (anno.isdigit() and os.path.isdir(cart)):
             continue
-        for f in sorted(os.listdir(d)):
-            if not f.endswith(".json"):
+        for f in sorted(os.listdir(cart)):
+            d = leggi_json(os.path.join(cart, f)) if f.endswith(".json") else None
+            if not d or "totali" not in d:
                 continue
-            try:
-                with open(os.path.join(d, f), encoding="utf-8") as fh:
-                    t = json.load(fh).get("totali", {})
-            except Exception:
-                continue
-            giorni.append([f[:-5], round(t.get("produzione_MWh", 0) / 1000, 1),
-                           round(t.get("consumo_MWh", 0) / 1000, 1), t.get("rinnovabili_pct"),
-                           t.get("prezzo_medio"), round(t.get("import_netto_MWh", 0) / 1000, 1),
-                           {c: round(v / 1000, 1) for c, v in t.get("fonti_MWh", {}).items()},
-                           round(t.get("import_fonti_MWh", {}).get("nucleare", 0) / 1000, 1)])
-    scrivi_json({"campi": ["giorno", "produzione_GWh", "consumo_GWh", "rinnovabili_pct",
+            t = d["totali"]
+            scarto, storte = bilancio(d)
+            giorni.append((d, scarto, storte))
+            righe.append([f[:-5], round(t.get("produzione_MWh", 0) / 1000, 1),
+                          round(t.get("consumo_MWh", 0) / 1000, 1), t.get("rinnovabili_pct"),
+                          t.get("prezzo_medio"), round(t.get("import_netto_MWh", 0) / 1000, 1),
+                          {c: round(v / 1000, 1) for c, v in t.get("fonti_MWh", {}).items()},
+                          round(t.get("import_fonti_MWh", {}).get("nucleare", 0) / 1000, 1)])
+    rec = calcola_record(giorni)
+    sospetti = [d["giorno"] for d, sc, st in giorni if sc is None or abs(sc) > SCARTO_GIORNO or st >= 2]
+    scrivi_json({"versione": VERSIONE_INDICE,
+                 "campi": ["giorno", "produzione_GWh", "consumo_GWh", "rinnovabili_pct",
                            "prezzo_medio", "import_netto_GWh", "fonti_GWh", "nucleare_importato_GWh"],
-                 "giorni": giorni}, os.path.join(cartella, "indice.json"))
-    return len(giorni)
+                 "sospetti": sospetti, "giorni": righe}, os.path.join(cartella, "indice.json"))
+    scrivi_json(rec, os.path.join(cartella, "record.json"))
+    return len(righe)
 
 
-def archivia(token, cartella, da, a, forza=False):
-    """Salva i giorni da 'da' ad 'a' compresi, a blocchi di un mese. Salta quelli gia' presenti."""
-    g = da
-    nuovi = 0
+def controlla_indice(cartella):
+    """Crea indice e record se mancano o sono di una versione precedente dello script."""
+    ind = leggi_json(os.path.join(cartella, "indice.json"))
+    if os.path.isdir(cartella) and (not ind or ind.get("versione") != VERSIONE_INDICE
+                                    or not os.path.exists(os.path.join(cartella, "record.json"))):
+        log(f"Indice e record ricostruiti: {aggiorna_indice(cartella)} giorni")
+
+
+MAX_TENTATIVI = 5  # quante volte riprovare in automatico un giorno rimasto con dei buchi
+
+
+def da_scaricare(cartella, g, ripara):
+    d = leggi_json(percorso_giorno(cartella, g))
+    if d is None:
+        return True
+    if ripara:
+        return bool(lacune(d))
+    return bool(d.get("incompleto")) and d.get("tentativi", 1) < MAX_TENTATIVI
+
+
+def archivia(token, cartella, da, a, ripara=False):
+    """
+    Salva i giorni da 'da' ad 'a' compresi, a blocchi di un mese. Salta quelli gia' completi.
+    Un giorno esistente viene sostituito solo se la nuova versione ha meno buchi.
+    """
+    g, nuovi = da, 0
     while g <= a:
         fine = min(a, (g.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1))
-        mancanti = [g + timedelta(days=i) for i in range((fine - g).days + 1)
-                    if forza or not os.path.exists(percorso_giorno(cartella, g + timedelta(days=i)))]
-        if mancanti:
+        elenco = [g + timedelta(days=i) for i in range((fine - g).days + 1)]
+        elenco = [x for x in elenco if da_scaricare(cartella, x, ripara)]
+        if elenco:
             t0 = time.monotonic()
-            ris = scarica_periodo(token, mezzanotte_utc(mancanti[0]), mezzanotte_utc(mancanti[-1] + timedelta(days=1)))
-            errori = [f"{k}: {v}" for k, v in ris.items() if isinstance(v, Exception)]
-            for gg in mancanti:
-                dati = costruisci_giorno(ris, gg)
-                if dati["totali"]["ore_con_dati"] >= 20:  # non salvo giorni quasi vuoti
-                    scrivi_json(dati, percorso_giorno(cartella, gg))
+            ris = scarica_periodo(token, mezzanotte_utc(elenco[0]), mezzanotte_utc(elenco[-1] + timedelta(days=1)))
+            falliti = [k for k, v in ris.items() if isinstance(v, Exception)]
+            for gg in elenco:
+                dati, dove = costruisci_giorno(ris, gg), percorso_giorno(cartella, gg)
+                vecchio = leggi_json(dove)
+                if falliti:
+                    dati["incompleto"] = True
+                    dati["tentativi"] = (vecchio or {}).get("tentativi", 0) + 1
+                # senza la produzione di tutte le zone i totali sarebbero falsi: riprovera' al prossimo giro
+                zone_ok = all(z.get("prod") and sum(x is not None for x in z["prod"]) >= 20
+                              for z in dati["zone"].values())
+                if not zone_ok or (dati["totali"]["consumo_MWh"] == 0):
+                    continue
+                if vecchio is None or len(lacune(dati)) < len(lacune(vecchio)):
+                    scrivi_json(dati, dove)
                     nuovi += 1
-            log(f"Archivio {mancanti[0]} → {mancanti[-1]}: {len(mancanti)} giorni "
-                f"in {time.monotonic() - t0:.0f} s" + (f", {len(errori)} richieste fallite" if errori else ""))
-            for x in errori[:3]:
-                log("  " + x)
+                elif vecchio.get("incompleto"):
+                    vecchio["tentativi"] = vecchio.get("tentativi", 1) + 1
+                    if not falliti:
+                        vecchio.pop("incompleto")  # ENTSO-E ha risposto: quei dati non esistono
+                    scrivi_json(vecchio, dove)
+            log(f"Archivio {elenco[0]} -> {elenco[-1]}: {len(elenco)} giorni in {time.monotonic() - t0:.0f} s"
+                + (f", {len(falliti)} richieste fallite" if falliti else ""))
         g = fine + timedelta(days=1)
-    if nuovi or not os.path.exists(os.path.join(cartella, "indice.json")):
-        n = aggiorna_indice(cartella)
-        log(f"Archivio: {nuovi} giorni nuovi, {n} in totale")
+    if nuovi:
+        log(f"Archivio: {nuovi} giorni salvati, {aggiorna_indice(cartella)} in totale")
     return nuovi
 
 
@@ -710,7 +964,7 @@ def salva(dati, percorso):
     os.makedirs(os.path.dirname(os.path.abspath(percorso)), exist_ok=True)
     tmp = percorso + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(dati, fh, ensure_ascii=False, indent=1)
+        json.dump(dati, fh, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, percorso)  # scrittura atomica: la pagina non legge mai un file a meta'
 
 
@@ -723,6 +977,8 @@ def main():
                     help="cartella dell'archivio giornaliero: salva in automatico i giorni passati mancanti")
     ap.add_argument("--recupera-da", metavar="AAAA-MM-GG",
                     help="riempie l'archivio da questa data fino a ieri, poi esce (richiede --archivio)")
+    ap.add_argument("--ripara", action="store_true",
+                    help="riscarica i giorni dell'archivio rimasti con dei buchi, poi esce (richiede --archivio)")
     ap.add_argument("--giorni-indietro", type=int, default=7,
                     help="nel funzionamento normale, quanti giorni recenti controllare nell'archivio (default 7)")
     ap.add_argument("--max-minuti", type=float, default=0, metavar="MIN",
@@ -733,35 +989,47 @@ def main():
     token = leggi_token()
 
     global SCADENZA, PARALLELE
-    if a.recupera_da:
+    if a.recupera_da or a.ripara:
         if not a.archivio:
-            sys.exit("--recupera-da richiede anche --archivio CARTELLA")
-        PARALLELE = 4  # richieste grandi (un mese ciascuna): meglio non esagerare
+            sys.exit("--recupera-da e --ripara richiedono anche --archivio CARTELLA")
+        PARALLELE = 3  # richieste grandi (un mese ciascuna): meglio non esagerare
         ieri = oggi_roma()[0] - timedelta(days=1)
-        archivia(token, a.archivio, date.fromisoformat(a.recupera_da), ieri)
+        inizio = a.recupera_da
+        if not inizio:
+            ind = leggi_json(os.path.join(a.archivio, "indice.json")) or {}
+            if not ind.get("giorni"):
+                sys.exit("Archivio vuoto: usa prima --recupera-da AAAA-MM-GG")
+            inizio = ind["giorni"][0][0]
+        archivia(token, a.archivio, date.fromisoformat(inizio), ieri, ripara=a.ripara)
+        controlla_indice(a.archivio)
         return
-    global SCADENZA
     if not a.max_minuti and os.environ.get("GITHUB_ACTIONS"):
-        a.max_minuti = 7  # su GitHub il lavoro ha 10 minuti: meglio salvare dati parziali che niente
+        a.max_minuti = 7  # su GitHub il lavoro ha 15 minuti: meglio dati parziali che niente
     while True:
         SCADENZA = time.monotonic() + a.max_minuti * 60 if a.max_minuti else None
         try:
+            if a.archivio:
+                controlla_indice(a.archivio)
             log("Inizio raccolta dati da ENTSO-E")
-            dati = raccogli(token, a.ore)
-            if not dati["italia"].get("produzione_MW") and not dati["italia"].get("carico_MW"):
-                # ENTSO-E non ha risposto: tengo i dati del giro precedente invece di pubblicare zeri
-                raise RuntimeError(f"nessun dato ricevuto ({len(dati['errori'])} richieste fallite), "
+            dati = raccogli(token, a.ore, leggi_json(a.out))
+            it = dati["italia"]
+            if not it.get("completo") and not it.get("carico_MW"):
+                raise RuntimeError(f"nessun dato utile ({len(dati['errori'])} richieste fallite), "
                                    f"lascio il file precedente. Primo errore: {dati['errori'][:1]}")
             salva(dati, a.out)
+            n = lambda v, u: "n.d." if v is None else f"{v:.0f} {u}"
+            log(f"Salvato {a.out} - produzione {n(it.get('produzione_MW'), 'MW')}, "
+                f"carico {n(it.get('carico_MW'), 'MW')}, rinnovabili {n(it.get('rinnovabili_pct'), '%')}, "
+                f"import netto {n(it.get('import_netto_MW'), 'MW')}, errori: {len(dati['errori'])}, "
+                f"riusati: {len(dati['riusati'])}")
             if a.archivio:
                 oggi, adesso = oggi_roma()
-                # dopo l'01:00 italiana il giorno prima e' completo: lo salvo (e quelli mancanti recenti)
+                # dopo l'01:00 italiana il giorno prima e' completo; se ENTSO-E sta faticando, aspetto
                 if (adesso + timedelta(hours=offset_roma(adesso))).hour >= 1:
-                    archivia(token, a.archivio, oggi - timedelta(days=a.giorni_indietro), oggi - timedelta(days=1))
-            it = dati["italia"]
-            log(f"Salvato {a.out} - produzione {it['produzione_MW']:.0f} MW, "
-                f"carico {it['carico_MW']:.0f} MW, rinnovabili {it['rinnovabili_pct']}%, "
-                f"import netto {it['import_netto_MW']:.0f} MW, errori: {len(dati['errori'])}")
+                    if len(dati["errori"]) <= 3:
+                        archivia(token, a.archivio, oggi - timedelta(days=a.giorni_indietro), oggi - timedelta(days=1))
+                    else:
+                        log("Archivio rimandato: troppe richieste fallite in questo giro")
         except Exception as e:
             log(f"Giro fallito: {e}")
         if not a.loop:
