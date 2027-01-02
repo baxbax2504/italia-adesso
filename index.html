@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0f15">
+<title>Italia, adesso · La rete elettrica in diretta</title>
+<meta name="description" content="Quanta elettricità usa l'Italia in questo momento, da quali fonti arriva, quanto costa e cosa scambiamo con l'estero. Con archivio dal 2021.">
+<meta property="og:title" content="Italia, adesso · La rete elettrica in diretta">
+<meta property="og:description" content="Consumi, fonti, prezzi e scambi con l'estero della rete elettrica italiana, aggiornati durante il giorno.">
+<meta property="og:locale" content="it_IT">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='7' fill='%23132538'/%3E%3Cpath d='M4 14h4l2-5 3 10 3-12 2 7h4' fill='none' stroke='%234fd1b5' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: dark;
+  --page:#0b0f15; --surface:#121821; --surface2:#18202b; --ink:#eef2f6; --ink2:#9aa6b4; --ink3:#6b7785;
+  --grid:#232c38; --axis:#3a4555; --ring:rgba(255,255,255,0.07);
+  --accent:#338ced; --live:#ff4d4f; --imp:#4fd1b5; --exp:#c3a6ff;
+  --f1:#338ced; --f2:#e76624; --f3:#00a888; --f4:#d28e05; --f5:#e24d8b; --f6:#0aac23; --f7:#9887ef; --f8:#eb6263; --fx:#7b8794;
+  --s1:#1a2c45; --s2:#1b4a85; --s3:#2366b8; --s4:#338ced; --s5:#6aabf1; --s6:#9dc8f7; --s7:#cce3fd;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 75% -10%,#13233a 0%,transparent 60%),var(--page);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.45;min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px 48px}
+/* barra in alto */
+.top{position:sticky;top:0;z-index:5;background:rgba(11,15,21,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--ring)}
+.top .in{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.brand svg{flex:0 0 auto}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{color:var(--ink2);text-decoration:none;font-size:13.5px;padding:6px 12px;border-radius:8px}
+.nav a.on{color:var(--ink);background:var(--surface2)}
+.nav a.off{opacity:.45;pointer-events:none}
+/* hero */
+.hero{padding:34px 0 22px}
+.livetag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--live);text-transform:uppercase}
+.livetag i{width:9px;height:9px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(255,77,79,.6);animation:ping 1.8s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,77,79,.55)}70%{box-shadow:0 0 0 10px rgba(255,77,79,0)}100%{box-shadow:0 0 0 0 rgba(255,77,79,0)}}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:10px 0 12px;letter-spacing:-.025em}
+.summary{font-size:17px;color:#c9d2dc;max-width:860px;margin:0}
+.summary b{color:var(--ink)}
+.upd span:empty{display:none}
+.upd{color:var(--ink2);font-size:12.5px;margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.demo{background:#fbb315;color:#0b0b0b;font-weight:700;font-size:11.5px;padding:2px 8px;border-radius:4px;letter-spacing:.04em}
+/* riquadri */
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--ring);border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--ring);margin-bottom:16px}
+.tile{background:var(--surface);padding:14px 16px}
+.tile .lab{color:var(--ink2);font-size:12.5px}
+.tile .val{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile .val small{font-size:14px;font-weight:500;color:var(--ink2);margin-left:3px}
+.tile .note{color:var(--ink3);font-size:12px;margin-top:1px}
+.card{background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--ring);padding:18px 20px;position:relative}
+.card h2{font-size:17px;margin:0 0 3px;font-weight:650;letter-spacing:-.01em}
+.card .sub{color:var(--ink2);font-size:13px;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--page);border-radius:9px;padding:3px;box-shadow:inset 0 0 0 1px var(--ring)}
+.seg button{border:0;background:transparent;color:var(--ink2);font:inherit;font-size:12.5px;padding:5px 11px;border-radius:6px;cursor:pointer}
+.seg button.on{background:var(--surface2);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--ring)}
+/* mappa */
+#map svg{width:100%;height:auto;display:block}
+.zone{stroke:#0b0f15;stroke-width:1.2;cursor:pointer;transition:fill .8s ease,filter .2s}
+.zone:hover{filter:brightness(1.18)}
+.zone.sel{stroke:#fff;stroke-width:2.2}
+.zlab{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:#0b0f15;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
+.zlab .v{font-weight:700;font-size:13.5px}
+.flowline{fill:none;stroke-linecap:round;animation:dash linear infinite}
+.flowline.exp{animation-direction:reverse}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.flowbase{fill:none;stroke-linecap:round;opacity:.18}
+.ftxt{font-size:11.5px;fill:var(--ink)}
+.ftxt .n{fill:var(--ink2)}
+.turb{pointer-events:none}
+.turb .rot{transform-box:fill-box;transform-origin:center;animation:spin linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sun{pointer-events:none;animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{opacity:.55}}
+.maplegend{display:flex;gap:14px;flex-wrap:wrap;color:var(--ink2);font-size:12px;margin-top:8px;align-items:center}
+.maplegend span{display:inline-flex;align-items:center;gap:6px}
+.scale .bar{width:120px;height:8px;border-radius:4px;display:inline-block}
+/* sankey */
+#sankey svg{display:block;width:100%}
+.band{transition:opacity .2s}
+.band:hover{opacity:.95!important}
+.stream{fill:none;stroke:#fff;stroke-opacity:.16;stroke-dasharray:2 18;animation:stream 1.6s linear infinite;pointer-events:none}
+@keyframes stream{to{stroke-dashoffset:-40}}
+.slab{font-size:12px;fill:var(--ink)}
+.slab .p{fill:var(--ink2)}
+/* consumo reale */
+.mixwrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;align-items:start}
+.brow{margin-bottom:14px}
+.brow .bl{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin-bottom:5px}
+.brow .bl b{color:var(--ink);font-weight:600}
+.sbar{display:flex;height:28px;border-radius:7px;overflow:hidden;gap:2px;background:var(--surface2)}
+.sbar div{width:0;transition:width 1.3s cubic-bezier(.2,.7,.2,1);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#0b0f15;white-space:nowrap;overflow:hidden}
+.clegend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;font-size:13px;margin-top:6px}
+.clegend div{display:flex;align-items:center;gap:7px}
+.clegend .pc{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.crow{display:grid;grid-template-columns:96px 70px 1fr;gap:10px;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid var(--grid)}
+.crow:last-child{border-bottom:0}
+.crow .gw{font-variant-numeric:tabular-nums;color:var(--ink2);text-align:right}
+.crow .mini{display:flex;height:10px;border-radius:3px;overflow:hidden;gap:1px;background:var(--surface2)}
+.crow .mini div{width:0;transition:width 1.1s ease}
+.crow .tx{grid-column:3;color:var(--ink3);font-size:12px;margin-top:3px}
+@media (max-width:1000px){.mixwrap{grid-template-columns:1fr}}
+.daybar{display:flex;align-items:center;gap:8px;margin:20px 0 12px;flex-wrap:wrap}
+.daybar button{background:var(--surface2);color:var(--ink);border:0;border-radius:8px;padding:7px 11px;cursor:pointer;font:inherit;box-shadow:0 0 0 1px var(--ring)}
+.daybar button:hover{background:#222c39}
+.daybar input{background:var(--surface2);color:var(--ink);border:0;border-radius:8px;padding:6px 10px;font:inherit;box-shadow:0 0 0 1px var(--ring);color-scheme:dark}
+#ar-title{font-weight:650;font-size:16px;margin-left:6px}
+/* oggi */
+.today{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:22px}
+.totals{display:flex;flex-direction:column;gap:8px}
+.big{display:flex;gap:18px;margin-bottom:6px;flex-wrap:wrap}
+.big div{flex:1;min-width:110px}
+.big .k{color:var(--ink2);font-size:12px}
+.big .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.big .v small{font-size:13px;color:var(--ink2);font-weight:500;margin-left:3px}
+.mrow{display:grid;grid-template-columns:150px 1fr 112px;align-items:center;gap:10px;font-size:13px}
+.mrow .track{height:12px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.mrow .fill{height:100%;border-radius:0 4px 4px 0;width:0;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+.mrow .num{text-align:right;font-variant-numeric:tabular-nums}
+.mrow .nm{display:flex;align-items:center;gap:7px;color:#d5dde6}
+.dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink2);margin:2px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.chart svg{display:block;width:100%}
+.ax text{font-size:11px;fill:var(--ink3);font-variant-numeric:tabular-nums}
+.gl{stroke:var(--grid);stroke-width:1}
+.base{stroke:var(--axis);stroke-width:1}
+/* tooltip */
+#tip{position:fixed;pointer-events:none;background:#1c2430;color:var(--ink);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.5);border-radius:10px;padding:9px 11px;font-size:12.5px;z-index:9;display:none;min-width:160px}
+#tip b{display:block;margin-bottom:5px}
+#tip .r{display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}
+#tip .r i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+/* zona */
+.zmix{display:flex;flex-direction:column;gap:7px}
+details{margin-top:16px}
+summary{cursor:pointer;color:var(--ink2);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink2);font-weight:500;font-size:12px}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--surface2)}
+footer{color:var(--ink3);font-size:12px;margin-top:22px;line-height:1.6}
+.err{color:#ff7b7b}
+.fade{animation:fade .7s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:1000px){.tiles{grid-template-columns:repeat(3,1fr)}.grid2,.today{grid-template-columns:1fr}}
+@media (max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}.tile .val{font-size:24px}.nav{display:none}}
+.livetag.late{color:#fbb315}.livetag.late i{background:#fbb315;animation:none}
+.avviso{background:#2a2110;box-shadow:0 0 0 1px #5a4413;color:#f6d58a;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px}
+.vuoto{color:var(--ink2);padding:36px 0;text-align:center}
+.zone:focus-visible{outline:none;stroke:#fff;stroke-width:2.2}
+.conf .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px}
+.conf .k{color:var(--ink2);font-size:12px}.conf .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.conf .p{color:var(--ink3);font-size:12px}
+.recs{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--grid);border-radius:10px;overflow:hidden;margin-top:4px}
+.rec{background:var(--surface);padding:14px 16px;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.rec:hover,.rec:focus-visible{background:var(--surface2);outline:none}
+.rec .k{display:flex;align-items:center;gap:7px;color:var(--ink2);font-size:12.5px}
+.rec .v{font-size:23px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-top:2px}
+.rec .v small{font-size:13px;color:var(--ink2);font-weight:500;margin-left:3px}
+.rec .d{color:var(--ink3);font-size:12.5px}
+.sosp{color:#f6d58a;font-size:13px;margin:0 0 10px}
+@media (max-width:1000px){.recs{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){
+  .wrap{padding:0 12px 40px}.card{padding:16px 14px}
+  .mrow{grid-template-columns:132px 1fr 88px;gap:8px}
+  .big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.big div{min-width:0}.big .v{font-size:20px}.big .v small{font-size:11px}
+  .conf .cg{grid-template-columns:repeat(2,1fr)}
+  .rec{padding:12px}.rec .v{font-size:20px}
+  .clegend{grid-template-columns:1fr}
+  .zlab{font-size:18px;stroke-width:4.5px}.zlab .v{font-size:19px}.ftxt{font-size:16.5px}
+  .crow{grid-template-columns:86px 74px 1fr}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#132538"/><path d="M4 14h4l2-5 3 10 3-12 2 7h4" fill="none" stroke="#4fd1b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Italia, adesso
+  </div>
+  <nav class="nav"><a class="on" href="#">Energia</a><a class="off" href="#">Treni · presto</a></nav>
+</div></div>
+
+<div class="wrap">
+<section class="hero fade">
+  <div class="livetag" id="live"><i></i><span>In diretta</span></div>
+  <h1>La rete elettrica italiana, adesso</h1>
+  <p class="summary" id="summary">Caricamento…</p>
+  <div class="upd"><span id="demo"></span><span id="upd"></span></div>
+</section>
+
+<div class="avviso" id="avviso" style="display:none" role="status"></div>
+
+<div class="tiles fade">
+  <div class="tile"><div class="lab">L'Italia sta usando</div><div class="val" id="t-load">—</div><div class="note">consumo elettrico</div></div>
+  <div class="tile"><div class="lab">Prodotta in Italia</div><div class="val" id="t-prod">—</div><div class="note" id="t-prod-n"></div></div>
+  <div class="tile"><div class="lab">Rinnovabili</div><div class="val" id="t-ren">—</div><div class="note">della produzione</div></div>
+  <div class="tile"><div class="lab">Gas</div><div class="val" id="t-gas">—</div><div class="note">della produzione</div></div>
+  <div class="tile"><div class="lab">Saldo con l'estero</div><div class="val" id="t-imp">—</div><div class="note" id="t-imp-n"></div></div>
+  <div class="tile"><div class="lab">Prezzo all'ingrosso</div><div class="val" id="t-price">—</div><div class="note">media pesata delle zone</div></div>
+</div>
+
+<div class="grid2">
+  <div class="card fade">
+    <div class="head">
+      <div><h2>Dove si produce, dove si consuma</h2><p class="sub">Le 7 zone del mercato elettrico · clicca una zona</p></div>
+      <div class="seg" id="metric"><button data-m="prezzo" class="on">Prezzo</button><button data-m="rinn">Rinnovabili</button><button data-m="saldo">Produce/consuma</button></div>
+    </div>
+    <div id="map"></div>
+    <div class="maplegend">
+      <span class="scale"><span id="sc-min"></span> <span class="bar" id="sc-bar"></span> <span id="sc-max"></span></span>
+      <span><svg width="22" height="8"><line x1="1" y1="4" x2="21" y2="4" stroke="var(--imp)" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/></svg>import</span>
+      <span><svg width="22" height="8"><line x1="1" y1="4" x2="21" y2="4" stroke="var(--exp)" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/></svg>export</span>
+      <span><svg width="14" height="14" viewBox="-7 -7 14 14"><g fill="var(--ink2)"><circle r="1.6"/><path d="M0-1.5L-.9-6.5h1.8z"/><path d="M0-1.5L-.9-6.5h1.8z" transform="rotate(120)"/><path d="M0-1.5L-.9-6.5h1.8z" transform="rotate(240)"/></g></svg>vento: più gira veloce, più produce</span>
+    </div>
+  </div>
+  <div class="card fade">
+    <h2>Da dove arriva l'elettricità</h2><p class="sub" id="sk-sub">Fonti e paesi che alimentano l'Italia in questo momento</p>
+    <div id="sankey"></div>
+  </div>
+</div>
+
+<div class="card fade" style="margin-bottom:16px">
+  <h2>Che cosa stiamo usando davvero</h2>
+  <p class="sub">L'elettricità consumata in Italia in questo momento, compresa quella che arriva dall'estero. Le fonti dell'import sono stimate dal mix di produzione di ciascun paese.</p>
+  <div class="mixwrap">
+    <div><div id="mix-vuoto"></div><div id="mix-pieno">
+      <div class="brow"><div class="bl"><span>Prodotta in Italia</span><b id="b-it"></b></div><div class="sbar" id="bar-it"></div></div>
+      <div class="brow"><div class="bl"><span>Usata in Italia, con l'import</span><b id="b-c"></b></div><div class="sbar" id="bar-c"></div></div>
+      <div class="clegend" id="cleg"></div>
+    </div></div>
+    <div id="countries"></div>
+  </div>
+</div>
+
+<section class="card fade conf" id="conf" style="margin-bottom:16px;display:none"></section>
+
+<div class="card fade" style="margin-bottom:16px">
+  <div class="head">
+    <div><h2 id="day-t">Oggi, ora per ora</h2><p class="sub" id="day-s">Produzione per fonte e consumo, dalla mezzanotte a adesso</p></div>
+    <div class="seg" id="range"><button data-r="oggi" class="on">Oggi</button><button data-r="24h">Ultime 24 ore</button></div>
+  </div>
+  <div class="today">
+    <div>
+      <div class="legend" id="legday"></div>
+      <div class="chart" id="cday"></div>
+    </div>
+    <div class="totals">
+      <div class="big">
+        <div><div class="k" id="k-prod">Prodotti oggi</div><div class="v" id="g-prod">—</div></div>
+        <div><div class="k" id="k-load">Consumati oggi</div><div class="v" id="g-load">—</div></div>
+        <div><div class="k" id="k-ren">Da rinnovabili</div><div class="v" id="g-ren">—</div></div>
+      </div>
+      <div class="zmix" id="daymix"></div>
+    </div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card fade">
+    <h2 id="pr-t">Prezzo oggi e domani</h2><p class="sub" id="pr-s">€/MWh, mercato del giorno prima</p>
+    <div class="chart" id="prices"></div>
+  </div>
+  <div class="card fade">
+    <div class="head"><div><h2 id="z-t">Come si produce adesso</h2><p class="sub" id="z-s">Tutta Italia, per fonte</p></div>
+    <div class="seg" id="scope"><button data-z="IT" class="on">Italia</button><button data-z="" id="scope-z" style="display:none"></button></div></div>
+    <div class="zmix" id="mix"></div>
+  </div>
+</div>
+
+<section class="card fade" id="archivio" style="margin-bottom:16px;display:none">
+  <div class="head">
+    <div><h2>Archivio</h2><p class="sub" id="ar-sub">Com'è andata giorno per giorno · clicca il grafico per aprire un giorno</p></div>
+    <div class="seg" id="ar-range"><button data-r="31">1 mese</button><button data-r="365" class="on">1 anno</button><button data-r="99999">Tutto</button></div>
+  </div>
+  <div class="legend" id="ar-leg"></div>
+  <div class="chart" id="ar-prod"></div>
+  <p class="sub" style="margin:14px 0 4px">Prezzo medio all'ingrosso (€/MWh)</p>
+  <div class="chart" id="ar-price"></div>
+  <div class="daybar">
+    <button id="ar-prev" aria-label="Giorno precedente">◀</button>
+    <input type="date" id="ar-date">
+    <button id="ar-next" aria-label="Giorno successivo">▶</button>
+    <span id="ar-title"></span>
+  </div>
+  <div class="today">
+    <div><div class="chart" id="ar-day"></div><p class="sub" style="margin:12px 0 4px">Prezzo per zona quel giorno (€/MWh)</p><div class="chart" id="ar-dprice"></div></div>
+    <div class="totals">
+      <div class="big">
+        <div><div class="k">Prodotti</div><div class="v" id="ad-prod">—</div></div>
+        <div><div class="k">Consumati</div><div class="v" id="ad-load">—</div></div>
+        <div><div class="k">Rinnovabili</div><div class="v" id="ad-ren">—</div></div>
+      </div>
+      <div class="big">
+        <div><div class="k">Prezzo medio</div><div class="v" id="ad-pr">—</div></div>
+        <div><div class="k">Import netto</div><div class="v" id="ad-imp">—</div></div>
+        <div><div class="k">Nucleare importato</div><div class="v" id="ad-nuc">—</div></div>
+      </div>
+      <p class="sosp" id="ad-sosp" hidden>Per questo giorno i dati pubblicati non tornano: produzione e scambi non coincidono con il consumo. Prendi i valori con cautela.</p>
+      <div class="zmix" id="ad-mix"></div>
+      <p class="sub" id="ad-note" style="margin-top:6px"></p>
+    </div>
+  </div>
+</section>
+
+<section class="card fade" id="record" style="margin-bottom:16px;display:none">
+  <h2>I record</h2><p class="sub" id="rec-sub"></p>
+  <div class="recs" id="recs"></div>
+</section>
+
+<details class="card">
+  <summary>Tabella delle zone</summary>
+  <table><thead><tr><th>Zona</th><th>Consumo</th><th>Produzione</th><th>Rinnovabili</th><th>Prezzo</th></tr></thead><tbody id="tab"></tbody></table>
+</details>
+
+<footer>
+  Dati: ENTSO-E Transparency Platform. I valori arrivano con qualche minuto di ritardo; i quarti d'ora più recenti possono essere ancora provvisori.
+  Il prezzo è quello del mercato del giorno prima per zona. "Prodotti oggi" somma le medie orarie dalla mezzanotte. I pompaggi non sono contati tra le rinnovabili, perché restituiscono energia prelevata prima dalla rete.
+  <span id="errs"></span>
+</footer>
+</div>
+<div id="tip"></div>
+
+<script>
+const ZONE_SVG = {"paths":{"NORD":"M0.8,79.8L2.4,78.4L4.2,78.5L5.1,77.6L7.4,78.9L8.8,78.5L8.8,77.2L10.3,77.2L10.9,75.7L13.4,75.0L14.3,75.4L16.0,73.8L15.3,70.9L16.0,70.7L17.5,67.9L15.4,66.5L15.0,65.3L13.4,65.1L13.5,64.2L12.0,63.8L11.8,61.0L11.3,60.4L11.9,58.4L9.5,57.9L9.1,56.8L7.7,56.6L6.4,55.1L6.0,52.7L6.5,50.7L10.2,50.0L11.9,49.1L12.1,48.0L13.2,47.1L15.1,49.7L16.6,48.8L17.9,49.6L20.8,47.1L23.5,48.1L26.2,46.6L26.3,45.9L28.2,45.7L28.5,44.6L31.9,45.0L33.6,47.1L34.5,46.4L36.0,47.3L37.9,47.3L38.3,45.1L39.1,44.2L42.3,43.5L42.9,42.1L42.9,40.1L45.2,39.5L46.5,38.2L46.9,36.7L46.1,35.0L44.4,33.6L46.1,31.9L48.1,31.8L49.8,29.5L51.4,28.8L51.4,28.1L50.6,27.7L51.0,27.1L52.8,26.0L55.0,25.4L55.9,26.2L55.9,30.6L54.8,32.0L55.6,33.5L55.2,34.0L57.9,35.3L60.0,37.9L60.3,39.1L63.3,40.1L64.2,39.1L67.5,41.0L65.5,44.4L68.7,45.7L68.7,46.7L70.2,49.2L69.3,50.7L70.4,50.3L72.8,51.2L74.5,48.0L72.5,46.9L72.3,45.6L71.6,45.2L72.7,44.2L72.2,42.6L74.2,41.4L74.6,40.5L74.0,39.2L77.4,37.1L78.5,34.8L79.3,34.6L80.8,31.0L80.2,29.2L80.3,27.6L79.3,26.6L80.2,25.6L80.4,24.1L82.7,23.6L84.2,25.3L85.7,23.7L85.7,29.0L86.8,29.4L88.3,31.9L93.0,32.4L94.0,30.0L95.2,30.6L99.1,28.8L99.6,29.4L100.4,28.8L101.7,30.0L101.3,31.0L101.8,32.6L103.5,33.5L103.3,34.9L105.8,35.0L107.1,33.7L105.0,30.4L106.8,27.7L105.8,26.7L104.2,27.2L103.1,26.2L103.5,25.5L103.2,22.4L104.9,20.7L104.9,19.6L109.0,18.6L109.5,19.7L109.2,20.9L110.3,21.1L110.7,22.0L114.4,22.0L115.4,22.7L116.0,22.2L116.6,19.4L115.2,18.4L113.9,18.5L113.4,16.8L114.3,15.6L113.9,14.6L115.1,13.9L114.6,12.4L116.2,9.7L118.5,10.4L121.9,9.0L124.7,11.1L123.8,12.5L125.4,12.1L128.3,13.5L132.5,13.4L133.1,11.9L134.3,11.1L134.0,10.0L134.7,7.5L136.8,6.4L136.8,5.4L141.4,4.3L144.0,5.4L146.2,3.6L148.0,4.6L150.5,3.5L154.2,5.2L159.7,2.5L167.3,0.3L169.0,1.3L167.9,2.9L165.4,3.7L165.7,5.5L166.8,6.5L166.2,7.5L167.4,7.7L168.2,9.0L169.0,8.4L170.0,8.7L171.0,10.4L170.3,12.7L172.5,13.0L173.2,15.2L175.0,16.5L178.7,18.0L182.3,17.8L183.7,18.6L185.2,18.2L187.3,19.8L196.6,20.5L198.8,21.9L201.3,21.9L202.9,20.8L204.5,21.7L206.8,21.4L207.3,22.1L213.1,23.1L212.4,26.4L209.7,26.4L208.6,28.0L204.9,29.6L205.1,30.8L203.0,32.2L204.4,34.6L204.0,35.3L204.4,35.7L206.2,35.0L208.3,35.6L208.7,36.6L211.6,36.8L211.0,38.5L206.7,41.6L206.9,42.7L206.0,43.8L207.9,45.4L209.4,44.4L211.0,44.7L210.8,46.6L208.9,50.0L209.6,51.7L211.8,52.1L215.6,54.3L217.4,57.4L219.3,58.7L216.9,60.7L213.4,60.2L213.6,59.6L215.7,59.7L214.1,58.4L214.8,57.9L214.3,56.8L210.6,53.3L208.1,52.2L207.2,54.2L208.3,55.0L205.8,55.7L204.7,56.9L202.2,56.8L199.1,55.3L197.3,55.6L195.1,57.4L194.7,58.6L189.1,59.5L174.6,67.3L173.8,66.9L172.6,68.2L170.7,74.2L171.2,74.7L170.9,76.2L171.8,77.4L171.8,80.4L178.4,85.6L177.1,86.9L175.7,90.3L174.5,90.9L173.5,92.5L173.0,92.7L171.4,92.4L173.3,92.5L171.3,90.4L169.6,91.3L170.3,91.3L169.3,93.2L169.0,96.3L170.2,100.1L170.4,105.4L173.5,115.5L177.6,120.2L184.3,125.6L183.6,127.1L183.8,129.2L182.2,129.9L182.0,131.0L180.6,131.2L179.4,128.6L178.0,129.4L176.4,128.7L177.2,126.3L177.2,124.4L173.9,125.8L174.1,127.9L175.6,128.2L175.4,128.9L173.9,129.0L173.4,131.3L170.4,132.2L170.3,133.4L168.1,133.8L167.6,134.7L166.7,133.6L164.1,134.4L161.4,133.5L159.1,131.5L157.0,131.7L153.1,128.9L153.3,127.1L152.3,126.6L152.5,125.8L151.2,124.4L154.3,119.1L152.2,119.1L151.4,120.0L149.3,119.5L150.2,117.6L147.3,117.7L145.4,116.2L145.3,115.2L144.5,114.5L143.2,116.0L142.0,115.9L140.2,117.7L137.7,118.0L139.6,119.4L139.2,120.1L136.5,119.5L133.3,120.4L131.9,119.5L132.0,118.5L129.0,121.5L128.9,120.5L124.4,117.8L121.1,117.6L120.6,119.2L119.6,119.4L117.6,117.7L116.4,115.1L114.8,114.9L113.2,113.3L111.1,112.6L109.5,113.3L106.2,109.9L104.8,110.1L101.9,108.2L101.5,107.8L102.0,106.5L101.0,105.4L98.9,105.1L96.5,105.4L94.5,107.8L94.7,108.4L92.5,109.3L94.9,111.9L97.4,113.2L98.1,115.0L97.8,116.7L99.1,115.6L99.9,116.1L98.7,117.3L101.1,117.3L101.5,120.2L102.5,119.2L103.9,120.1L102.4,122.2L100.8,122.5L96.9,119.6L96.5,120.3L97.4,121.6L97.0,122.0L97.5,122.0L97.3,122.6L91.9,118.3L90.9,118.7L90.1,117.1L86.5,114.4L84.0,113.9L83.2,112.4L78.9,110.1L78.3,110.7L78.4,112.1L76.5,111.3L76.5,110.0L74.9,109.1L69.8,108.2L69.5,107.5L69.8,108.3L66.4,107.5L67.0,107.1L65.8,107.5L64.2,106.9L55.5,112.5L55.1,113.2L55.6,113.7L54.4,115.1L54.7,116.2L50.1,118.4L48.9,120.3L48.7,122.3L46.8,124.3L47.1,125.8L44.1,128.3L36.9,131.3L33.0,132.1L32.2,133.0L27.9,132.6L26.8,129.8L27.0,129.0L28.8,128.0L29.0,126.2L31.4,125.0L32.1,124.1L31.9,122.8L33.4,121.5L33.5,120.7L32.0,118.8L32.5,117.1L31.0,116.9L30.5,118.0L24.9,118.8L24.7,119.5L22.8,119.3L22.2,118.2L20.3,118.3L17.6,116.0L12.2,114.6L11.8,112.8L8.6,109.5L8.8,107.2L10.4,106.8L8.3,104.7L7.6,102.9L10.0,101.1L10.1,99.9L11.0,99.2L10.4,97.9L10.8,96.9L11.7,96.4L14.2,96.7L12.0,92.4L12.7,91.1L10.0,89.5L9.4,90.2L8.1,90.0L4.5,87.8L4.8,86.6L4.3,86.6L5.0,85.5L4.2,84.4L4.3,83.5L2.1,83.1L1.9,81.2L0.8,79.8Z","CNOR":"M92.5,109.4L94.2,108.7L96.5,105.4L101.0,105.4L102.0,106.5L101.6,107.8L102.1,108.4L104.8,110.1L106.2,109.9L109.5,113.2L111.1,112.6L113.2,113.3L114.8,114.9L116.4,115.1L117.6,117.7L119.5,119.3L120.5,119.2L121.1,117.6L124.4,117.8L128.6,120.3L129.2,121.5L132.0,118.4L131.9,119.5L133.3,120.4L136.5,119.5L139.2,120.1L139.6,119.4L137.7,117.9L140.2,117.7L142.0,115.8L143.2,116.0L144.4,114.4L145.3,115.2L145.4,116.2L147.3,117.7L150.3,117.7L149.4,119.5L151.4,120.0L152.2,119.1L154.4,119.2L151.2,124.4L152.5,125.8L152.3,126.6L153.3,127.1L153.1,128.9L157.0,131.7L159.1,131.5L160.4,133.0L163.9,134.4L166.6,133.5L167.6,134.7L168.0,133.8L169.4,133.9L170.2,133.4L170.3,132.2L173.4,131.3L173.8,129.1L175.1,129.1L175.8,128.2L178.0,129.4L179.4,128.6L180.5,131.1L182.0,131.0L182.2,129.9L183.7,129.2L183.6,127.1L184.3,125.3L185.7,125.4L189.0,127.1L200.6,137.0L205.3,139.6L206.2,139.7L206.9,138.8L209.0,141.2L210.5,142.0L210.4,143.9L216.1,157.2L219.2,168.2L212.9,170.0L212.7,171.1L211.6,171.7L210.4,171.3L208.9,172.0L207.8,171.3L206.5,174.5L205.1,174.7L204.8,176.0L203.5,176.5L200.2,174.4L199.3,175.1L197.4,174.7L197.6,173.5L199.0,173.5L199.6,171.7L198.8,169.4L196.6,170.7L195.1,168.4L193.3,167.2L191.8,167.7L191.0,169.2L191.0,166.9L188.6,165.4L189.0,164.6L188.4,163.6L188.9,162.6L188.5,161.8L188.6,160.3L188.2,159.2L187.0,159.1L186.7,158.4L187.6,157.3L187.6,155.6L186.8,155.3L186.6,153.6L185.4,152.7L185.6,150.6L184.1,148.4L185.1,147.5L184.9,145.7L183.8,145.4L183.0,147.0L181.6,146.5L180.3,147.3L176.3,142.9L175.5,143.4L174.7,142.5L173.6,143.6L172.9,142.7L171.8,143.1L171.1,142.2L172.8,140.9L172.8,139.5L170.7,140.6L168.6,140.3L168.1,139.6L166.4,142.9L164.6,143.1L164.5,144.0L166.1,145.2L162.5,147.4L162.8,148.0L164.1,147.9L164.1,149.4L165.5,149.7L165.8,152.3L167.1,152.7L167.6,151.4L168.5,152.2L164.5,154.6L163.1,154.0L162.5,156.5L159.5,158.1L159.5,161.0L160.0,161.9L160.5,161.3L161.2,162.0L159.8,167.7L160.5,169.2L159.6,169.2L158.6,170.6L156.2,171.1L156.0,172.2L155.0,171.2L154.4,171.9L154.2,172.6L156.4,174.2L155.8,175.7L155.2,175.8L155.9,178.2L154.3,178.4L153.9,179.7L153.1,179.6L151.1,181.3L149.2,181.3L149.4,182.3L148.6,183.3L150.3,184.5L150.3,186.6L146.5,186.4L145.3,188.9L139.1,187.3L138.1,187.6L138.2,188.8L137.5,189.4L136.4,189.6L135.6,188.6L134.8,188.3L134.5,186.9L135.0,186.1L135.5,186.6L137.0,186.2L137.6,183.9L137.2,182.5L136.5,181.5L135.5,181.7L134.4,178.9L132.2,177.7L130.4,174.5L123.8,171.9L125.0,170.8L125.4,168.4L125.0,167.7L121.3,165.9L118.7,166.0L118.1,167.2L116.7,166.7L116.3,164.5L117.3,164.0L117.9,160.6L117.6,154.4L116.9,152.4L115.6,151.0L114.6,148.0L111.8,145.0L110.6,142.1L110.8,140.8L109.9,136.9L110.2,134.5L109.0,129.1L106.2,125.0L102.4,122.2L103.9,120.1L102.5,119.2L101.5,120.1L101.1,117.3L98.7,117.3L99.6,116.1L99.1,115.6L97.8,116.8L98.1,115.1L97.4,113.2L95.0,111.9L93.2,109.5L92.5,109.4ZM104.9,172.7L107.4,171.5L109.1,172.5L110.1,171.3L109.8,170.8L112.3,172.1L114.2,169.1L115.1,170.1L114.9,173.0L113.5,173.6L114.8,174.6L114.5,175.7L114.2,175.3L113.0,175.3L112.1,173.4L111.4,173.6L111.4,174.6L110.9,173.6L110.5,174.6L109.0,174.0L109.0,175.0L106.1,174.7L104.9,172.7Z","CSUD":"M145.3,188.9L146.5,186.4L150.3,186.5L150.3,184.5L148.6,183.3L149.4,182.3L149.2,181.3L151.1,181.3L153.1,179.6L153.8,179.7L154.3,178.4L155.9,178.2L155.2,175.8L155.8,175.7L156.3,174.2L154.2,172.6L154.8,171.2L156.0,172.2L156.2,171.1L158.6,170.6L159.6,169.2L160.5,169.2L159.8,167.7L161.2,162.0L160.5,161.3L160.0,161.9L159.5,161.0L159.5,158.0L162.5,156.5L163.1,154.0L164.5,154.6L168.5,152.2L167.6,151.5L167.1,152.7L165.7,152.3L165.5,149.7L164.1,149.4L164.1,147.9L162.8,148.0L162.5,147.4L166.1,145.2L164.5,144.0L164.6,143.1L166.4,142.8L168.2,139.6L168.6,140.3L170.7,140.6L172.9,139.5L172.8,140.9L171.2,142.2L171.7,143.0L172.9,142.7L173.6,143.6L174.7,142.5L175.5,143.3L176.3,142.9L180.5,147.2L181.6,146.5L183.0,147.0L183.8,145.4L184.9,145.7L184.7,146.9L185.2,147.4L184.2,148.4L185.6,150.6L185.4,152.7L186.6,153.6L186.9,155.3L187.6,155.6L187.6,157.3L186.7,158.4L187.0,159.1L188.2,159.2L188.7,160.3L188.6,165.4L191.0,167.0L191.0,169.2L191.8,167.6L193.3,167.2L195.1,168.4L196.6,170.7L198.0,170.3L198.8,169.3L199.6,171.7L199.0,173.5L197.6,173.5L197.4,174.6L199.4,175.1L200.2,174.4L203.5,176.5L204.9,176.0L205.1,174.7L206.5,174.5L207.7,171.3L208.9,172.0L210.4,171.3L211.6,171.7L213.4,169.8L219.3,168.3L221.5,175.4L225.0,181.5L229.5,186.4L234.3,189.8L234.4,191.0L237.0,193.9L243.0,196.9L243.2,199.8L245.0,201.2L244.5,202.2L245.1,202.6L243.4,204.0L238.7,211.3L236.4,213.6L235.3,213.5L234.9,210.4L232.9,208.8L232.0,209.5L231.4,208.2L230.2,207.6L227.6,210.3L226.1,210.9L226.8,212.9L227.7,213.3L227.5,214.0L226.8,213.4L225.3,214.2L224.9,215.7L224.5,214.5L223.8,214.5L222.3,216.7L220.1,216.3L221.3,217.8L222.0,219.7L221.7,221.0L222.5,221.8L221.9,222.5L222.5,223.1L220.9,224.2L221.5,224.7L221.1,225.5L221.9,225.9L221.7,226.8L222.9,228.3L225.0,228.5L224.9,227.1L224.0,226.1L225.3,223.7L226.6,224.8L226.9,224.0L228.9,224.1L231.5,225.9L236.0,227.2L236.8,228.7L238.7,228.3L239.8,229.4L241.6,227.7L244.1,227.7L245.2,225.9L247.6,226.9L251.9,224.5L252.6,225.9L254.6,226.6L254.6,228.4L253.4,229.1L253.8,230.7L255.6,231.3L256.1,232.7L257.7,232.5L260.0,234.3L259.0,234.6L259.5,236.1L258.3,236.7L258.0,238.1L260.1,240.1L262.6,240.6L263.7,239.8L267.9,241.8L268.5,242.8L268.6,245.2L267.4,247.7L265.7,248.4L265.5,249.3L262.3,248.7L263.0,249.3L263.0,250.6L261.8,250.7L263.3,252.3L263.1,255.0L266.7,257.5L265.2,259.6L267.8,261.3L267.8,264.5L272.9,269.0L272.8,270.3L273.4,271.4L275.8,273.0L275.5,275.1L273.0,276.8L272.8,279.3L271.4,280.9L271.9,281.7L271.4,282.1L270.4,281.8L270.4,281.0L267.3,281.1L264.2,284.4L262.4,284.2L261.1,282.7L259.8,283.1L260.2,282.5L259.8,281.0L255.6,277.2L252.7,277.1L251.4,275.2L249.0,274.3L250.0,272.9L250.0,270.6L251.5,269.8L251.6,268.5L248.5,261.4L245.4,257.4L244.1,256.9L242.3,258.7L240.4,258.1L237.5,259.7L236.3,258.9L231.4,261.2L231.8,259.0L233.7,258.5L233.8,257.7L236.0,256.2L235.5,254.3L233.7,253.7L229.8,250.3L228.4,250.8L227.3,252.4L224.8,250.7L223.9,251.2L224.4,252.9L222.9,252.3L223.1,250.0L222.2,246.8L219.4,242.9L216.6,237.3L214.1,234.7L212.9,233.9L210.3,233.6L208.9,234.4L208.8,235.3L209.4,235.6L208.8,235.8L203.0,232.7L200.2,232.1L196.9,233.0L194.5,235.0L193.1,234.9L191.3,230.8L188.8,228.3L187.0,227.4L184.7,227.6L182.3,225.9L180.3,226.1L174.9,218.5L171.4,215.6L168.4,214.2L167.9,210.8L166.0,207.4L159.2,202.4L156.8,202.8L156.0,200.8L155.1,200.3L154.6,199.5L154.0,197.2L151.7,193.2L148.7,190.6L145.3,188.9ZM217.3,255.6L217.8,253.6L220.3,254.4L220.6,255.3L219.4,256.1L217.3,255.6Z","SUD":"M219.9,216.5L222.2,216.7L223.8,214.5L224.5,214.5L225.0,215.7L225.3,214.2L226.5,214.1L226.8,213.4L227.5,214.0L227.7,213.3L226.8,212.9L226.1,210.9L227.5,210.3L230.2,207.6L231.4,208.1L232.0,209.5L233.0,208.8L234.9,210.3L235.3,213.5L236.4,213.6L238.7,211.2L243.4,204.0L245.1,202.8L244.5,202.2L245.0,201.2L248.4,203.1L251.8,203.7L251.8,204.3L254.6,206.6L262.8,207.9L270.2,206.9L275.0,207.3L282.0,206.0L284.2,206.4L287.1,208.4L286.9,209.8L287.6,211.4L286.5,213.8L280.0,218.3L280.0,219.2L279.7,218.5L278.7,219.3L278.7,222.6L280.3,225.5L299.2,235.7L307.1,238.8L307.6,238.3L308.0,239.1L314.3,241.5L320.6,245.7L322.1,247.8L325.9,250.8L332.8,253.7L336.7,256.4L339.6,256.6L340.8,257.5L340.1,258.2L342.0,258.4L342.9,260.1L342.6,261.4L343.9,263.0L348.6,266.1L354.3,272.3L357.1,279.7L354.0,284.2L353.2,287.7L353.2,291.3L351.9,292.4L349.6,290.6L346.7,290.0L343.0,286.9L341.3,284.0L342.0,283.8L342.0,282.6L340.7,281.8L341.6,281.2L341.8,279.6L339.3,276.6L339.3,275.1L338.4,274.0L338.8,273.9L337.4,272.7L332.0,271.8L326.8,272.2L317.7,267.7L319.1,266.3L318.8,265.4L314.1,263.2L311.4,264.2L308.6,266.6L305.1,272.0L303.6,275.9L300.9,279.3L294.2,278.4L293.5,283.3L291.8,286.5L292.4,287.2L292.1,288.0L291.1,286.8L289.6,286.6L288.1,286.9L288.0,288.2L286.3,287.2L285.7,287.9L283.1,288.2L281.8,285.7L282.5,284.3L281.0,284.7L279.4,284.0L278.5,284.7L277.0,283.8L274.8,285.5L274.3,287.1L271.9,282.8L271.0,282.3L271.9,281.8L271.2,280.9L272.8,279.3L273.0,276.9L275.5,275.1L275.8,273.0L273.4,271.4L272.6,268.7L271.5,268.3L267.8,264.5L267.7,261.2L265.1,259.6L266.7,257.4L263.1,255.0L263.2,252.2L261.7,250.6L263.0,250.5L262.9,249.3L262.3,248.7L265.5,249.3L265.7,248.4L267.4,247.7L268.7,245.0L268.1,241.9L263.6,239.7L262.6,240.6L260.1,240.1L258.0,238.1L258.3,236.7L259.5,236.0L259.0,234.6L260.0,234.2L257.6,232.6L256.1,232.8L255.5,231.3L253.8,230.7L253.4,229.1L254.5,228.4L254.7,226.8L252.6,225.9L251.9,224.6L247.6,226.9L245.2,225.9L244.1,227.7L241.7,227.7L239.8,229.4L238.7,228.3L236.8,228.7L236.0,227.2L231.5,225.9L230.0,224.6L226.9,224.0L226.6,224.8L225.4,223.7L224.0,226.1L225.1,228.5L223.0,228.3L221.7,226.8L221.9,225.9L221.0,225.5L221.4,224.7L220.9,224.3L222.5,223.1L221.8,222.4L222.4,221.6L221.6,220.8L222.0,219.7L221.3,217.8L219.9,216.5Z","CALA":"M270.6,355.1L275.4,352.8L277.9,347.1L278.8,346.3L278.4,346.2L279.5,342.2L276.4,339.2L277.1,337.6L280.1,336.4L281.2,335.1L285.8,335.2L287.3,333.8L288.2,330.1L288.1,327.0L286.3,326.0L284.6,322.8L283.6,318.3L283.2,312.2L281.6,306.6L279.4,302.9L277.9,301.9L276.1,296.8L274.7,290.6L275.4,289.6L274.3,287.1L274.8,285.6L276.2,283.9L278.5,284.7L279.5,284.0L281.0,284.6L282.2,284.2L282.6,284.7L281.8,285.7L283.1,288.2L285.7,287.9L286.3,287.2L288.0,288.1L288.0,286.9L289.6,286.6L291.1,286.8L292.1,288.0L292.4,287.2L291.8,286.5L293.5,283.3L294.2,278.2L297.5,279.3L300.4,278.8L300.9,279.3L299.8,280.8L299.6,282.4L300.4,285.6L296.3,292.1L296.4,293.9L297.5,295.0L297.1,297.3L300.1,299.1L304.7,299.2L307.6,302.5L312.2,304.6L314.0,307.1L316.3,307.9L314.9,311.6L314.8,314.0L316.0,315.8L314.8,319.5L315.9,322.1L317.8,322.9L316.5,324.1L316.7,325.7L314.4,328.3L314.1,327.5L312.2,327.8L310.9,326.5L306.9,327.3L299.7,331.6L297.6,335.5L298.3,336.7L299.1,345.6L298.8,346.8L295.6,350.4L291.1,352.5L286.6,358.6L285.9,362.8L283.5,367.0L274.5,367.3L272.0,365.8L270.7,363.4L271.3,362.4L270.5,360.3L271.3,358.6L270.6,355.1Z","SICI":"M174.5,371.9L175.6,371.3L176.3,369.0L175.5,367.7L176.7,365.4L177.1,363.5L176.5,363.4L178.8,361.2L181.1,360.9L181.6,359.5L183.1,359.6L183.9,358.4L183.2,357.1L183.7,356.4L184.8,356.8L186.1,360.7L188.8,363.0L194.0,360.5L193.3,358.5L194.9,356.4L197.5,357.2L201.2,355.0L202.7,356.7L203.0,358.9L202.6,358.8L203.2,359.7L205.0,360.2L207.9,359.4L207.8,361.3L208.7,362.4L214.1,365.2L222.4,362.3L223.6,363.3L226.1,362.9L230.3,363.7L234.5,362.4L237.3,362.3L240.8,361.1L244.1,357.4L245.3,357.9L249.1,356.3L250.8,357.9L253.1,358.0L254.5,359.2L258.0,356.6L258.9,354.3L258.4,353.2L259.2,353.9L258.9,355.3L260.4,355.7L264.5,354.3L267.9,351.9L271.2,353.3L269.1,354.2L268.4,356.4L268.9,356.3L266.4,361.0L258.1,373.7L258.2,375.7L256.9,378.7L257.0,380.9L255.1,382.8L254.2,384.7L254.6,391.3L257.3,392.7L257.8,392.3L259.3,394.3L258.4,394.4L258.6,396.1L258.1,394.2L257.4,394.6L257.2,396.2L257.8,397.9L258.6,397.6L259.0,398.1L258.4,398.0L258.3,398.9L260.5,399.7L260.6,401.7L259.9,401.5L259.9,402.4L260.7,402.2L261.7,403.7L259.9,403.7L259.5,405.0L258.0,405.5L256.2,407.4L254.5,412.2L255.8,416.7L254.0,418.2L252.2,415.9L250.3,416.2L248.0,414.8L245.1,415.9L242.4,415.2L239.3,412.9L236.5,412.5L235.5,411.4L235.0,409.2L233.2,405.7L229.4,401.7L224.0,399.6L218.5,400.1L216.4,398.2L214.2,398.0L211.6,396.2L211.0,395.0L208.4,392.6L205.2,392.2L199.9,388.3L196.8,384.3L192.3,384.2L190.6,381.5L189.3,380.9L185.2,380.8L182.0,381.6L179.9,378.3L177.3,377.6L176.0,376.0L175.9,374.1L174.5,371.9ZM159.6,411.9L159.6,411.0L160.4,410.4L162.2,411.0L163.3,412.0L163.4,413.7L162.5,414.6L161.6,414.5L159.6,411.9Z","SARD":"M45.9,254.8L48.5,249.2L48.6,248.3L47.1,246.4L48.0,245.1L49.0,246.0L49.1,247.9L51.4,250.2L52.2,250.3L52.4,250.0L52.8,249.9L53.5,250.0L52.4,250.4L54.5,250.4L55.7,251.2L58.8,250.7L63.2,247.2L65.7,247.0L67.9,244.5L68.4,242.9L69.8,242.2L72.3,239.0L75.1,238.6L75.5,237.7L76.7,237.6L76.9,234.8L76.2,234.1L76.9,234.5L79.1,233.7L80.3,234.7L80.2,236.3L80.5,235.2L80.6,236.3L81.5,235.9L81.8,236.6L82.8,235.7L83.0,236.7L84.6,236.9L84.1,237.7L85.2,238.6L85.2,239.8L85.9,238.3L87.4,238.3L87.5,237.7L88.3,238.7L88.1,239.4L89.0,239.2L88.7,240.6L87.8,241.0L88.1,241.4L87.1,243.6L88.7,242.5L88.5,243.8L89.7,243.1L91.8,244.2L91.2,244.9L90.2,243.9L89.4,244.6L89.7,245.3L88.9,246.3L89.1,246.9L87.6,246.7L86.9,247.5L88.9,247.2L89.5,248.0L90.9,247.0L91.3,247.3L90.4,248.4L91.5,248.8L91.8,249.9L92.2,249.4L93.6,250.1L93.1,250.9L92.4,250.6L92.6,251.6L92.0,252.6L93.4,254.0L93.3,255.6L94.4,256.9L94.4,260.0L96.7,262.9L94.8,268.4L92.3,270.5L90.6,273.9L90.8,276.4L91.6,278.3L93.9,280.9L92.5,284.6L92.5,286.1L93.3,286.8L92.3,288.0L92.8,289.9L92.0,292.6L92.2,295.6L91.3,297.9L91.6,300.8L90.8,303.9L91.2,305.6L89.8,309.9L90.0,311.2L90.9,312.0L89.3,313.4L88.8,316.1L89.2,317.0L88.7,318.5L87.5,319.3L87.6,320.2L87.0,318.8L85.0,319.1L81.5,315.8L78.3,314.9L76.9,315.8L76.7,316.7L75.2,315.5L73.1,317.1L72.2,319.1L72.4,320.5L72.6,320.7L73.0,320.5L73.4,320.4L73.5,320.6L72.7,320.8L73.3,321.8L72.7,324.0L67.6,329.0L66.1,328.0L65.9,328.6L65.3,327.5L63.6,326.6L61.9,327.5L62.0,328.1L61.4,328.4L61.7,329.2L61.1,329.4L61.3,328.2L60.1,328.3L60.5,326.0L59.5,325.8L58.9,324.1L59.2,322.7L57.8,321.6L56.0,321.8L55.2,325.3L54.1,325.6L52.4,320.1L53.0,319.4L53.3,320.0L54.7,319.6L55.9,321.7L56.5,320.7L55.9,319.2L55.1,319.4L55.0,317.7L54.3,317.1L54.3,318.0L53.9,316.2L53.0,315.3L55.0,312.4L54.5,310.7L53.9,310.7L53.1,309.0L54.3,306.9L53.4,305.7L56.0,300.0L55.4,298.7L55.2,293.7L55.7,293.3L57.0,295.4L58.6,289.9L57.5,287.8L56.0,287.8L55.0,289.7L54.9,288.6L53.9,287.7L53.7,284.8L54.3,283.3L53.2,282.6L54.0,281.8L54.3,282.4L55.5,282.0L56.7,280.6L55.6,276.9L56.4,272.6L54.9,270.7L53.4,270.4L53.9,266.8L53.1,264.4L52.0,264.0L51.1,260.5L48.0,261.2L48.5,259.9L47.8,259.3L46.8,261.6L46.2,259.1L47.5,258.4L48.1,256.6L45.9,254.8ZM48.2,244.4L48.8,243.1L48.5,242.4L50.5,240.9L50.2,239.8L51.5,239.2L52.3,240.3L51.9,241.8L50.4,241.4L49.1,242.9L49.8,244.0L49.6,244.6L48.4,244.5L48.7,245.3L48.2,244.4ZM48.5,318.1L48.8,317.4L51.2,316.5L50.8,320.1L49.4,319.7L49.4,318.7L48.5,318.1Z"}};
+const DEMO = {"aggiornato":"2026-12-13T15:12Z","fonte":"ENTSO-E Transparency Platform","demo":true,"zone":{"NORD":{"nome":"Nord","istante":"2026-12-13T15:00Z","mix_MW":{"altro":359.4,"biomasse":1200,"eolico":48.5,"gas":6283.5,"idro":3195.9,"solare":683.8},"produzione_MW":11771.1,"rinnovabili_pct":43.6,"storico_produzione":[["2026-12-12T16:00Z",12782.1],["2026-12-12T17:00Z",13889.0],["2026-12-12T18:00Z",13607.3],["2026-12-12T19:00Z",11870.5],["2026-12-12T20:00Z",10054.1],["2026-12-12T21:00Z",9059.3],["2026-12-12T22:00Z",8730.4],["2026-12-12T23:00Z",8665.4],["2026-12-13T00:00Z",8693.3],["2026-12-13T01:00Z",8760.8],["2026-12-13T02:00Z",8906.5],["2026-12-13T03:00Z",9188.2],["2026-12-13T04:00Z",9672.6],["2026-12-13T05:00Z",10410.3],["2026-12-13T06:00Z",11395.5],["2026-12-13T07:00Z",12529.2],["2026-12-13T08:00Z",13615.5],["2026-12-13T09:00Z",14408.6],["2026-12-13T10:00Z",14700.0],["2026-12-13T11:00Z",14409.3],["2026-12-13T12:00Z",13625.1],["2026-12-13T13:00Z",12604.6],["2026-12-13T14:00Z",11789.4],["2026-12-13T15:00Z",11771.1]],"carico_MW":17971.1,"storico_carico":[["2026-12-12T16:00Z",18982.2],["2026-12-12T17:00Z",20088.9],["2026-12-12T18:00Z",19807.4],["2026-12-12T19:00Z",18070.5],["2026-12-12T20:00Z",16254.1],["2026-12-12T21:00Z",15259.3],["2026-12-12T22:00Z",14930.4],["2026-12-12T23:00Z",14865.4],["2026-12-13T00:00Z",14893.4],["2026-12-13T01:00Z",14960.8],["2026-12-13T02:00Z",15106.5],["2026-12-13T03:00Z",15388.1],["2026-12-13T04:00Z",15872.5],["2026-12-13T05:00Z",16610.3],["2026-12-13T06:00Z",17595.4],["2026-12-13T07:00Z",18729.1],["2026-12-13T08:00Z",19815.6],["2026-12-13T09:00Z",20608.5],["2026-12-13T10:00Z",20900.0],["2026-12-13T11:00Z",20609.3],["2026-12-13T12:00Z",19825.1],["2026-12-13T13:00Z",18804.6],["2026-12-13T14:00Z",17989.3],["2026-12-13T15:00Z",17971.1]],"prezzo_EUR_MWh":113.0,"prezzi":[["2026-12-12T23:00Z",105.0],["2026-12-13T00:00Z",105.0],["2026-12-13T01:00Z",105.0],["2026-12-13T02:00Z",105.0],["2026-12-13T03:00Z",105.5],["2026-12-13T04:00Z",107.1],["2026-12-13T05:00Z",111.6],["2026-12-13T06:00Z",119.8],["2026-12-13T07:00Z",129.0],["2026-12-13T08:00Z",133.1],["2026-12-13T09:00Z",129.0],["2026-12-13T10:00Z",119.8],["2026-12-13T11:00Z",111.6],["2026-12-13T12:00Z",107.2],["2026-12-13T13:00Z",105.7],["2026-12-13T14:00Z",106.8],["2026-12-13T15:00Z",113.0],["2026-12-13T16:00Z",126.8],["2026-12-13T17:00Z",141.0],["2026-12-13T18:00Z",141.0],["2026-12-13T19:00Z",126.8],["2026-12-13T20:00Z",113.0],["2026-12-13T21:00Z",106.8],["2026-12-13T22:00Z",105.2],["2026-12-13T23:00Z",109.2],["2026-12-14T00:00Z",109.2],["2026-12-14T01:00Z",109.2],["2026-12-14T02:00Z",109.3],["2026-12-14T03:00Z",109.7],["2026-12-14T04:00Z",111.4],["2026-12-14T05:00Z",116.1],["2026-12-14T06:00Z",124.6],["2026-12-14T07:00Z",134.1],["2026-12-14T08:00Z",138.4],["2026-12-14T09:00Z",134.1],["2026-12-14T10:00Z",124.6],["2026-12-14T11:00Z",116.1],["2026-12-14T12:00Z",111.4],["2026-12-14T13:00Z",109.9],["2026-12-14T14:00Z",111.1],["2026-12-14T15:00Z",117.5],["2026-12-14T16:00Z",131.9],["2026-12-14T17:00Z",146.7],["2026-12-14T18:00Z",146.7],["2026-12-14T19:00Z",131.9],["2026-12-14T20:00Z",117.5],["2026-12-14T21:00Z",111.0],["2026-12-14T22:00Z",109.4]]},"CNOR":{"nome":"Centro-Nord","istante":"2026-12-13T15:00Z","mix_MW":{"altro":62.1,"biomasse":200,"eolico":59.1,"gas":1383.0,"geotermico":720,"idro":190.2,"solare":189.7},"produzione_MW":2804.1,"rinnovabili_pct":48.5,"storico_produzione":[["2026-12-12T16:00Z",2978.7],["2026-12-12T17:00Z",3169.9],["2026-12-12T18:00Z",3121.2],["2026-12-12T19:00Z",2821.2],["2026-12-12T20:00Z",2507.6],["2026-12-12T21:00Z",2335.6],["2026-12-12T22:00Z",2278.9],["2026-12-12T23:00Z",2267.7],["2026-12-13T00:00Z",2272.4],["2026-12-13T01:00Z",2284.1],["2026-12-13T02:00Z",2309.3],["2026-12-13T03:00Z",2358.0],["2026-12-13T04:00Z",2441.6],["2026-12-13T05:00Z",2569.1],["2026-12-13T06:00Z",2739.2],["2026-12-13T07:00Z",2935.0],["2026-12-13T08:00Z",3122.8],["2026-12-13T09:00Z",3259.6],["2026-12-13T10:00Z",3310.0],["2026-12-13T11:00Z",3259.8],["2026-12-13T12:00Z",3124.3],["2026-12-13T13:00Z",2948.0],["2026-12-13T14:00Z",2807.2],["2026-12-13T15:00Z",2804.1]],"carico_MW":3104.1,"storico_carico":[["2026-12-12T16:00Z",3278.7],["2026-12-12T17:00Z",3469.9],["2026-12-12T18:00Z",3421.3],["2026-12-12T19:00Z",3121.3],["2026-12-12T20:00Z",2807.5],["2026-12-12T21:00Z",2635.7],["2026-12-12T22:00Z",2578.9],["2026-12-12T23:00Z",2567.7],["2026-12-13T00:00Z",2572.5],["2026-12-13T01:00Z",2584.1],["2026-12-13T02:00Z",2609.3],["2026-12-13T03:00Z",2657.9],["2026-12-13T04:00Z",2741.6],["2026-12-13T05:00Z",2869.1],["2026-12-13T06:00Z",3039.2],["2026-12-13T07:00Z",3235.0],["2026-12-13T08:00Z",3422.7],["2026-12-13T09:00Z",3559.6],["2026-12-13T10:00Z",3610.0],["2026-12-13T11:00Z",3559.8],["2026-12-13T12:00Z",3424.3],["2026-12-13T13:00Z",3248.1],["2026-12-13T14:00Z",3107.3],["2026-12-13T15:00Z",3104.1]],"prezzo_EUR_MWh":113.9,"prezzi":[["2026-12-12T23:00Z",105.8],["2026-12-13T00:00Z",105.8],["2026-12-13T01:00Z",105.8],["2026-12-13T02:00Z",105.9],["2026-12-13T03:00Z",106.3],["2026-12-13T04:00Z",108.0],["2026-12-13T05:00Z",112.5],["2026-12-13T06:00Z",120.7],["2026-12-13T07:00Z",130.0],["2026-12-13T08:00Z",134.2],["2026-12-13T09:00Z",130.0],["2026-12-13T10:00Z",120.7],["2026-12-13T11:00Z",112.5],["2026-12-13T12:00Z",108.0],["2026-12-13T13:00Z",106.5],["2026-12-13T14:00Z",107.7],["2026-12-13T15:00Z",113.9],["2026-12-13T16:00Z",127.8],["2026-12-13T17:00Z",142.1],["2026-12-13T18:00Z",142.1],["2026-12-13T19:00Z",127.8],["2026-12-13T20:00Z",113.9],["2026-12-13T21:00Z",107.6],["2026-12-13T22:00Z",106.0],["2026-12-13T23:00Z",110.0],["2026-12-14T00:00Z",110.0],["2026-12-14T01:00Z",110.0],["2026-12-14T02:00Z",110.1],["2026-12-14T03:00Z",110.6],["2026-12-14T04:00Z",112.3],["2026-12-14T05:00Z",117.0],["2026-12-14T06:00Z",125.6],["2026-12-14T07:00Z",135.2],["2026-12-14T08:00Z",139.5],["2026-12-14T09:00Z",135.2],["2026-12-14T10:00Z",125.6],["2026-12-14T11:00Z",117.0],["2026-12-14T12:00Z",112.3],["2026-12-14T13:00Z",110.8],["2026-12-14T14:00Z",112.0],["2026-12-14T15:00Z",118.5],["2026-12-14T16:00Z",132.9],["2026-12-14T17:00Z",147.8],["2026-12-14T18:00Z",147.8],["2026-12-14T19:00Z",132.9],["2026-12-14T20:00Z",118.4],["2026-12-14T21:00Z",111.9],["2026-12-14T22:00Z",110.3]]},"CSUD":{"nome":"Centro-Sud","istante":"2026-12-13T15:00Z","mix_MW":{"altro":98.0,"biomasse":300,"eolico":561.7,"gas":2620.9,"idro":684.8,"solare":335.8},"produzione_MW":4601.2,"rinnovabili_pct":40.9,"storico_produzione":[["2026-12-12T16:00Z",4877.0],["2026-12-12T17:00Z",5178.9],["2026-12-12T18:00Z",5102.0],["2026-12-12T19:00Z",4628.3],["2026-12-12T20:00Z",4133.0],["2026-12-12T21:00Z",3861.6],["2026-12-12T22:00Z",3771.9],["2026-12-12T23:00Z",3754.2],["2026-12-13T00:00Z",3761.8],["2026-12-13T01:00Z",3780.3],["2026-12-13T02:00Z",3820.0],["2026-12-13T03:00Z",3896.7],["2026-12-13T04:00Z",4028.9],["2026-12-13T05:00Z",4230.1],["2026-12-13T06:00Z",4498.7],["2026-12-13T07:00Z",4808.0],["2026-12-13T08:00Z",5104.3],["2026-12-13T09:00Z",5320.5],["2026-12-13T10:00Z",5399.9],["2026-12-13T11:00Z",5320.7],["2026-12-13T12:00Z",5106.9],["2026-12-13T13:00Z",4828.5],["2026-12-13T14:00Z",4606.2],["2026-12-13T15:00Z",4601.2]],"carico_MW":4901.2,"storico_carico":[["2026-12-12T16:00Z",5177.0],["2026-12-12T17:00Z",5478.8],["2026-12-12T18:00Z",5402.0],["2026-12-12T19:00Z",4928.3],["2026-12-12T20:00Z",4432.9],["2026-12-12T21:00Z",4161.6],["2026-12-12T22:00Z",4071.9],["2026-12-12T23:00Z",4054.2],["2026-12-13T00:00Z",4061.8],["2026-12-13T01:00Z",4080.2],["2026-12-13T02:00Z",4120.0],["2026-12-13T03:00Z",4196.8],["2026-12-13T04:00Z",4328.9],["2026-12-13T05:00Z",4530.1],["2026-12-13T06:00Z",4798.8],["2026-12-13T07:00Z",5107.9],["2026-12-13T08:00Z",5404.2],["2026-12-13T09:00Z",5620.5],["2026-12-13T10:00Z",5700.0],["2026-12-13T11:00Z",5620.7],["2026-12-13T12:00Z",5406.9],["2026-12-13T13:00Z",5128.5],["2026-12-13T14:00Z",4906.2],["2026-12-13T15:00Z",4901.2]],"prezzo_EUR_MWh":112.1,"prezzi":[["2026-12-12T23:00Z",104.1],["2026-12-13T00:00Z",104.1],["2026-12-13T01:00Z",104.2],["2026-12-13T02:00Z",104.2],["2026-12-13T03:00Z",104.7],["2026-12-13T04:00Z",106.3],["2026-12-13T05:00Z",110.8],["2026-12-13T06:00Z",118.9],["2026-12-13T07:00Z",127.9],["2026-12-13T08:00Z",132.1],["2026-12-13T09:00Z",127.9],["2026-12-13T10:00Z",118.9],["2026-12-13T11:00Z",110.8],["2026-12-13T12:00Z",106.3],["2026-12-13T13:00Z",104.9],["2026-12-13T14:00Z",106.0],["2026-12-13T15:00Z",112.1],["2026-12-13T16:00Z",125.8],["2026-12-13T17:00Z",139.9],["2026-12-13T18:00Z",139.9],["2026-12-13T19:00Z",125.8],["2026-12-13T20:00Z",112.1],["2026-12-13T21:00Z",105.9],["2026-12-13T22:00Z",104.4],["2026-12-13T23:00Z",108.3],["2026-12-14T00:00Z",108.3],["2026-12-14T01:00Z",108.3],["2026-12-14T02:00Z",108.4],["2026-12-14T03:00Z",108.8],["2026-12-14T04:00Z",110.6],["2026-12-14T05:00Z",115.2],["2026-12-14T06:00Z",123.6],["2026-12-14T07:00Z",133.1],["2026-12-14T08:00Z",137.4],["2026-12-14T09:00Z",133.1],["2026-12-14T10:00Z",123.6],["2026-12-14T11:00Z",115.2],["2026-12-14T12:00Z",110.6],["2026-12-14T13:00Z",109.1],["2026-12-14T14:00Z",110.3],["2026-12-14T15:00Z",116.6],["2026-12-14T16:00Z",130.9],["2026-12-14T17:00Z",145.5],["2026-12-14T18:00Z",145.5],["2026-12-14T19:00Z",130.9],["2026-12-14T20:00Z",116.6],["2026-12-14T21:00Z",110.2],["2026-12-14T22:00Z",108.6]]},"SUD":{"nome":"Sud","istante":"2026-12-13T15:00Z","mix_MW":{"altro":58.8,"biomasse":350,"eolico":1762.8,"gas":1009.3,"idro":190.2,"solare":469.6},"produzione_MW":3840.7,"rinnovabili_pct":72.2,"storico_produzione":[["2026-12-12T16:00Z",4006.9],["2026-12-12T17:00Z",4187.3],["2026-12-12T18:00Z",4205.4],["2026-12-12T19:00Z",4157.8],["2026-12-12T20:00Z",4650.0],["2026-12-12T21:00Z",4171.1],["2026-12-12T22:00Z",4134.5],["2026-12-12T23:00Z",4800.8],["2026-12-13T00:00Z",4624.5],["2026-12-13T01:00Z",4388.3],["2026-12-13T02:00Z",4613.8],["2026-12-13T03:00Z",4551.8],["2026-12-13T04:00Z",4123.2],["2026-12-13T05:00Z",4498.7],["2026-12-13T06:00Z",4292.8],["2026-12-13T07:00Z",4350.1],["2026-12-13T08:00Z",4680.5],["2026-12-13T09:00Z",4840.8],["2026-12-13T10:00Z",5098.3],["2026-12-13T11:00Z",5356.7],["2026-12-13T12:00Z",5257.3],["2026-12-13T13:00Z",5062.1],["2026-12-13T14:00Z",4278.3],["2026-12-13T15:00Z",3840.7]],"carico_MW":2940.7,"storico_carico":[["2026-12-12T16:00Z",3106.2],["2026-12-12T17:00Z",3287.3],["2026-12-12T18:00Z",3241.2],["2026-12-12T19:00Z",2957.0],["2026-12-12T20:00Z",2659.8],["2026-12-12T21:00Z",2497.0],["2026-12-12T22:00Z",2443.2],["2026-12-12T23:00Z",2432.5],["2026-12-13T00:00Z",2437.1],["2026-12-13T01:00Z",2448.1],["2026-12-13T02:00Z",2472.0],["2026-12-13T03:00Z",2518.1],["2026-12-13T04:00Z",2597.3],["2026-12-13T05:00Z",2718.1],["2026-12-13T06:00Z",2879.3],["2026-12-13T07:00Z",3064.8],["2026-12-13T08:00Z",3242.5],["2026-12-13T09:00Z",3372.3],["2026-12-13T10:00Z",3420.0],["2026-12-13T11:00Z",3372.4],["2026-12-13T12:00Z",3244.1],["2026-12-13T13:00Z",3077.1],["2026-12-13T14:00Z",2943.7],["2026-12-13T15:00Z",2940.7]],"prezzo_EUR_MWh":104.2,"prezzi":[["2026-12-12T23:00Z",96.8],["2026-12-13T00:00Z",96.8],["2026-12-13T01:00Z",96.8],["2026-12-13T02:00Z",96.8],["2026-12-13T03:00Z",97.2],["2026-12-13T04:00Z",98.8],["2026-12-13T05:00Z",102.9],["2026-12-13T06:00Z",110.4],["2026-12-13T07:00Z",118.9],["2026-12-13T08:00Z",122.7],["2026-12-13T09:00Z",118.9],["2026-12-13T10:00Z",110.4],["2026-12-13T11:00Z",102.9],["2026-12-13T12:00Z",98.8],["2026-12-13T13:00Z",97.5],["2026-12-13T14:00Z",98.5],["2026-12-13T15:00Z",104.2],["2026-12-13T16:00Z",116.9],["2026-12-13T17:00Z",130.0],["2026-12-13T18:00Z",130.0],["2026-12-13T19:00Z",116.9],["2026-12-13T20:00Z",104.2],["2026-12-13T21:00Z",98.4],["2026-12-13T22:00Z",97.0],["2026-12-13T23:00Z",100.6],["2026-12-14T00:00Z",100.6],["2026-12-14T01:00Z",100.6],["2026-12-14T02:00Z",100.7],["2026-12-14T03:00Z",101.1],["2026-12-14T04:00Z",102.7],["2026-12-14T05:00Z",107.0],["2026-12-14T06:00Z",114.9],["2026-12-14T07:00Z",123.6],["2026-12-14T08:00Z",127.6],["2026-12-14T09:00Z",123.6],["2026-12-14T10:00Z",114.9],["2026-12-14T11:00Z",107.0],["2026-12-14T12:00Z",102.7],["2026-12-14T13:00Z",101.4],["2026-12-14T14:00Z",102.4],["2026-12-14T15:00Z",108.4],["2026-12-14T16:00Z",121.6],["2026-12-14T17:00Z",135.2],["2026-12-14T18:00Z",135.2],["2026-12-14T19:00Z",121.6],["2026-12-14T20:00Z",108.3],["2026-12-14T21:00Z",102.4],["2026-12-14T22:00Z",100.9]]},"CALA":{"nome":"Calabria","istante":"2026-12-13T15:00Z","mix_MW":{"altro":16.3,"biomasse":150,"eolico":397.7,"gas":204.2,"idro":266.3,"solare":65.2},"produzione_MW":1099.7,"rinnovabili_pct":79.9,"storico_produzione":[["2026-12-12T16:00Z",1208.5],["2026-12-12T17:00Z",1352.3],["2026-12-12T18:00Z",1309.2],["2026-12-12T19:00Z",1310.1],["2026-12-12T20:00Z",1254.2],["2026-12-12T21:00Z",1256.1],["2026-12-12T22:00Z",1216.8],["2026-12-12T23:00Z",1265.1],["2026-12-13T00:00Z",1269.4],["2026-12-13T01:00Z",1209.5],["2026-12-13T02:00Z",1277.2],["2026-12-13T03:00Z",1159.2],["2026-12-13T04:00Z",1143.2],["2026-12-13T05:00Z",1211.2],["2026-12-13T06:00Z",1195.7],["2026-12-13T07:00Z",1186.0],["2026-12-13T08:00Z",1233.5],["2026-12-13T09:00Z",1219.9],["2026-12-13T10:00Z",1334.5],["2026-12-13T11:00Z",1335.3],["2026-12-13T12:00Z",1287.0],["2026-12-13T13:00Z",1186.8],["2026-12-13T14:00Z",1117.1],["2026-12-13T15:00Z",1099.7]],"carico_MW":816.9,"storico_carico":[["2026-12-12T16:00Z",862.8],["2026-12-12T17:00Z",913.1],["2026-12-12T18:00Z",900.3],["2026-12-12T19:00Z",821.4],["2026-12-12T20:00Z",738.8],["2026-12-12T21:00Z",693.6],["2026-12-12T22:00Z",678.7],["2026-12-12T23:00Z",675.7],["2026-12-13T00:00Z",677.0],["2026-12-13T01:00Z",680.0],["2026-12-13T02:00Z",686.7],["2026-12-13T03:00Z",699.5],["2026-12-13T04:00Z",721.5],["2026-12-13T05:00Z",755.0],["2026-12-13T06:00Z",799.8],["2026-12-13T07:00Z",851.3],["2026-12-13T08:00Z",900.7],["2026-12-13T09:00Z",936.7],["2026-12-13T10:00Z",950.0],["2026-12-13T11:00Z",936.8],["2026-12-13T12:00Z",901.1],["2026-12-13T13:00Z",854.8],["2026-12-13T14:00Z",817.7],["2026-12-13T15:00Z",816.9]],"prezzo_EUR_MWh":104.2,"prezzi":[["2026-12-12T23:00Z",96.8],["2026-12-13T00:00Z",96.8],["2026-12-13T01:00Z",96.8],["2026-12-13T02:00Z",96.8],["2026-12-13T03:00Z",97.2],["2026-12-13T04:00Z",98.8],["2026-12-13T05:00Z",102.9],["2026-12-13T06:00Z",110.4],["2026-12-13T07:00Z",118.9],["2026-12-13T08:00Z",122.7],["2026-12-13T09:00Z",118.9],["2026-12-13T10:00Z",110.4],["2026-12-13T11:00Z",102.9],["2026-12-13T12:00Z",98.8],["2026-12-13T13:00Z",97.5],["2026-12-13T14:00Z",98.5],["2026-12-13T15:00Z",104.2],["2026-12-13T16:00Z",116.9],["2026-12-13T17:00Z",130.0],["2026-12-13T18:00Z",130.0],["2026-12-13T19:00Z",116.9],["2026-12-13T20:00Z",104.2],["2026-12-13T21:00Z",98.4],["2026-12-13T22:00Z",97.0],["2026-12-13T23:00Z",100.6],["2026-12-14T00:00Z",100.6],["2026-12-14T01:00Z",100.6],["2026-12-14T02:00Z",100.7],["2026-12-14T03:00Z",101.1],["2026-12-14T04:00Z",102.7],["2026-12-14T05:00Z",107.0],["2026-12-14T06:00Z",114.9],["2026-12-14T07:00Z",123.6],["2026-12-14T08:00Z",127.6],["2026-12-14T09:00Z",123.6],["2026-12-14T10:00Z",114.9],["2026-12-14T11:00Z",107.0],["2026-12-14T12:00Z",102.7],["2026-12-14T13:00Z",101.4],["2026-12-14T14:00Z",102.4],["2026-12-14T15:00Z",108.4],["2026-12-14T16:00Z",121.6],["2026-12-14T17:00Z",135.2],["2026-12-14T18:00Z",135.2],["2026-12-14T19:00Z",121.6],["2026-12-14T20:00Z",108.3],["2026-12-14T21:00Z",102.4],["2026-12-14T22:00Z",100.9]]},"SICI":{"nome":"Sicilia","istante":"2026-12-13T15:00Z","mix_MW":{"altro":39.2,"biomasse":120,"eolico":601.2,"gas":862.7,"idro":60.9,"petrolio":90,"solare":186.5},"produzione_MW":1960.5,"rinnovabili_pct":49.4,"storico_produzione":[["2026-12-12T16:00Z",2070.8],["2026-12-12T17:00Z",2191.5],["2026-12-12T18:00Z",2160.8],["2026-12-12T19:00Z",1971.3],["2026-12-12T20:00Z",1892.0],["2026-12-12T21:00Z",1807.0],["2026-12-12T22:00Z",1703.8],["2026-12-12T23:00Z",1750.5],["2026-12-13T00:00Z",1894.4],["2026-12-13T01:00Z",1816.0],["2026-12-13T02:00Z",1822.7],["2026-12-13T03:00Z",1797.0],["2026-12-13T04:00Z",1833.5],["2026-12-13T05:00Z",1812.0],["2026-12-13T06:00Z",1919.5],["2026-12-13T07:00Z",2043.2],["2026-12-13T08:00Z",2161.7],["2026-12-13T09:00Z",2248.2],["2026-12-13T10:00Z",2279.9],["2026-12-13T11:00Z",2254.2],["2026-12-13T12:00Z",2162.8],["2026-12-13T13:00Z",2054.6],["2026-12-13T14:00Z",1962.5],["2026-12-13T15:00Z",1960.5]],"carico_MW":1960.5,"storico_carico":[["2026-12-12T16:00Z",2070.8],["2026-12-12T17:00Z",2191.5],["2026-12-12T18:00Z",2160.8],["2026-12-12T19:00Z",1971.3],["2026-12-12T20:00Z",1773.2],["2026-12-12T21:00Z",1664.7],["2026-12-12T22:00Z",1628.8],["2026-12-12T23:00Z",1621.7],["2026-12-13T00:00Z",1624.7],["2026-12-13T01:00Z",1632.1],["2026-12-13T02:00Z",1648.0],["2026-12-13T03:00Z",1678.7],["2026-12-13T04:00Z",1731.5],["2026-12-13T05:00Z",1812.0],["2026-12-13T06:00Z",1919.5],["2026-12-13T07:00Z",2043.2],["2026-12-13T08:00Z",2161.7],["2026-12-13T09:00Z",2248.2],["2026-12-13T10:00Z",2280.0],["2026-12-13T11:00Z",2248.3],["2026-12-13T12:00Z",2162.7],["2026-12-13T13:00Z",2051.4],["2026-12-13T14:00Z",1962.5],["2026-12-13T15:00Z",1960.5]],"prezzo_EUR_MWh":122.7,"prezzi":[["2026-12-12T23:00Z",114.0],["2026-12-13T00:00Z",114.0],["2026-12-13T01:00Z",114.0],["2026-12-13T02:00Z",114.1],["2026-12-13T03:00Z",114.5],["2026-12-13T04:00Z",116.3],["2026-12-13T05:00Z",121.2],["2026-12-13T06:00Z",130.1],["2026-12-13T07:00Z",140.0],["2026-12-13T08:00Z",144.6],["2026-12-13T09:00Z",140.0],["2026-12-13T10:00Z",130.1],["2026-12-13T11:00Z",121.2],["2026-12-13T12:00Z",116.4],["2026-12-13T13:00Z",114.8],["2026-12-13T14:00Z",116.0],["2026-12-13T15:00Z",122.7],["2026-12-13T16:00Z",137.7],["2026-12-13T17:00Z",153.2],["2026-12-13T18:00Z",153.2],["2026-12-13T19:00Z",137.7],["2026-12-13T20:00Z",122.7],["2026-12-13T21:00Z",115.9],["2026-12-13T22:00Z",114.2],["2026-12-13T23:00Z",118.5],["2026-12-14T00:00Z",118.5],["2026-12-14T01:00Z",118.6],["2026-12-14T02:00Z",118.6],["2026-12-14T03:00Z",119.1],["2026-12-14T04:00Z",121.0],["2026-12-14T05:00Z",126.1],["2026-12-14T06:00Z",135.3],["2026-12-14T07:00Z",145.6],["2026-12-14T08:00Z",150.3],["2026-12-14T09:00Z",145.6],["2026-12-14T10:00Z",135.3],["2026-12-14T11:00Z",126.1],["2026-12-14T12:00Z",121.0],["2026-12-14T13:00Z",119.4],["2026-12-14T14:00Z",120.7],["2026-12-14T15:00Z",127.6],["2026-12-14T16:00Z",143.3],["2026-12-14T17:00Z",159.3],["2026-12-14T18:00Z",159.3],["2026-12-14T19:00Z",143.2],["2026-12-14T20:00Z",127.6],["2026-12-14T21:00Z",120.6],["2026-12-14T22:00Z",118.8]]},"SARD":{"nome":"Sardegna","istante":"2026-12-13T15:00Z","mix_MW":{"altro":19.6,"biomasse":100,"carbone":420,"eolico":320.2,"gas":245.1,"idro":152.2,"solare":94.7},"produzione_MW":1351.8,"rinnovabili_pct":49.3,"storico_produzione":[["2026-12-12T16:00Z",1503.5],["2026-12-12T17:00Z",1479.2],["2026-12-12T18:00Z",1520.4],["2026-12-12T19:00Z",1470.1],["2026-12-12T20:00Z",1490.0],["2026-12-12T21:00Z",1507.6],["2026-12-12T22:00Z",1489.5],["2026-12-12T23:00Z",1423.7],["2026-12-13T00:00Z",1528.3],["2026-12-13T01:00Z",1523.6],["2026-12-13T02:00Z",1459.4],["2026-12-13T03:00Z",1490.7],["2026-12-13T04:00Z",1432.0],["2026-12-13T05:00Z",1410.9],["2026-12-13T06:00Z",1399.1],["2026-12-13T07:00Z",1398.6],["2026-12-13T08:00Z",1549.0],["2026-12-13T09:00Z",1603.3],["2026-12-13T10:00Z",1695.1],["2026-12-13T11:00Z",1705.0],["2026-12-13T12:00Z",1702.7],["2026-12-13T13:00Z",1536.7],["2026-12-13T14:00Z",1479.5],["2026-12-13T15:00Z",1351.8]],"carico_MW":980.2,"storico_carico":[["2026-12-12T16:00Z",1035.4],["2026-12-12T17:00Z",1095.8],["2026-12-12T18:00Z",1080.4],["2026-12-12T19:00Z",985.7],["2026-12-12T20:00Z",886.6],["2026-12-12T21:00Z",832.3],["2026-12-12T22:00Z",814.4],["2026-12-12T23:00Z",810.8],["2026-12-13T00:00Z",812.4],["2026-12-13T01:00Z",816.0],["2026-12-13T02:00Z",824.0],["2026-12-13T03:00Z",839.4],["2026-12-13T04:00Z",865.8],["2026-12-13T05:00Z",906.0],["2026-12-13T06:00Z",959.8],["2026-12-13T07:00Z",1021.6],["2026-12-13T08:00Z",1080.8],["2026-12-13T09:00Z",1124.1],["2026-12-13T10:00Z",1140.0],["2026-12-13T11:00Z",1124.1],["2026-12-13T12:00Z",1081.4],["2026-12-13T13:00Z",1025.7],["2026-12-13T14:00Z",981.2],["2026-12-13T15:00Z",980.2]],"prezzo_EUR_MWh":111.3,"prezzi":[["2026-12-12T23:00Z",103.3],["2026-12-13T00:00Z",103.3],["2026-12-13T01:00Z",103.3],["2026-12-13T02:00Z",103.4],["2026-12-13T03:00Z",103.8],["2026-12-13T04:00Z",105.5],["2026-12-13T05:00Z",109.9],["2026-12-13T06:00Z",117.9],["2026-12-13T07:00Z",126.9],["2026-12-13T08:00Z",131.0],["2026-12-13T09:00Z",126.9],["2026-12-13T10:00Z",117.9],["2026-12-13T11:00Z",109.9],["2026-12-13T12:00Z",105.5],["2026-12-13T13:00Z",104.1],["2026-12-13T14:00Z",105.2],["2026-12-13T15:00Z",111.3],["2026-12-13T16:00Z",124.9],["2026-12-13T17:00Z",138.8],["2026-12-13T18:00Z",138.8],["2026-12-13T19:00Z",124.9],["2026-12-13T20:00Z",111.2],["2026-12-13T21:00Z",105.1],["2026-12-13T22:00Z",103.6],["2026-12-13T23:00Z",107.5],["2026-12-14T00:00Z",107.5],["2026-12-14T01:00Z",107.5],["2026-12-14T02:00Z",107.5],["2026-12-14T03:00Z",108.0],["2026-12-14T04:00Z",109.7],["2026-12-14T05:00Z",114.3],["2026-12-14T06:00Z",122.7],["2026-12-14T07:00Z",132.0],["2026-12-14T08:00Z",136.3],["2026-12-14T09:00Z",132.0],["2026-12-14T10:00Z",122.7],["2026-12-14T11:00Z",114.3],["2026-12-14T12:00Z",109.7],["2026-12-14T13:00Z",108.2],["2026-12-14T14:00Z",109.4],["2026-12-14T15:00Z",115.7],["2026-12-14T16:00Z",129.9],["2026-12-14T17:00Z",144.4],["2026-12-14T18:00Z",144.4],["2026-12-14T19:00Z",129.9],["2026-12-14T20:00Z",115.7],["2026-12-14T21:00Z",109.3],["2026-12-14T22:00Z",107.7]]}},"italia":{"mix_MW":{"gas":12608.7,"idro":4740.5,"eolico":3751.2,"biomasse":2420,"solare":2025.3,"geotermico":720,"altro":653.4,"carbone":420,"petrolio":90},"produzione_MW":27429.1,"carico_MW":32674.7,"rinnovabili_pct":49.8,"storico_mix":[["2026-12-12T16:00Z",{"solare":0.0,"eolico":5410.7,"idro":5550.1,"biomasse":2420,"altro":690.2,"gas":14126.5,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-12T17:00Z",{"solare":0.0,"eolico":5482.8,"idro":5918.5,"biomasse":2420,"altro":730.5,"gas":15666.3,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-12T18:00Z",{"solare":0.0,"eolico":5781.4,"idro":5550.1,"biomasse":2420,"altro":720.1,"gas":15324.7,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-12T19:00Z",{"solare":0.0,"eolico":6127.6,"idro":4740.5,"biomasse":2420,"altro":657.0,"gas":13054.2,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-12T20:00Z",{"solare":0.0,"eolico":6852.0,"idro":4017.0,"biomasse":2420,"altro":591.2,"gas":10870.7,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-12T21:00Z",{"solare":0.0,"eolico":6513.7,"idro":3619.1,"biomasse":2420,"altro":554.8,"gas":9660.7,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-12T22:00Z",{"solare":0.0,"eolico":6424.9,"idro":3472.2,"biomasse":2420,"altro":543.0,"gas":9235.7,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-12T23:00Z",{"solare":0.0,"eolico":7166.1,"idro":3426.5,"biomasse":2420,"altro":540.6,"gas":9144.2,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T00:00Z",{"solare":0.0,"eolico":7238.6,"idro":3426.5,"biomasse":2420,"pompaggio":-600,"altro":541.4,"gas":9187.6,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T01:00Z",{"solare":0.0,"eolico":6745.0,"idro":3426.5,"biomasse":2420,"pompaggio":-600,"altro":544.0,"gas":9397.1,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T02:00Z",{"solare":0.0,"eolico":7070.2,"idro":3426.5,"biomasse":2420,"pompaggio":-600,"altro":549.3,"gas":9512.9,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T03:00Z",{"solare":0.0,"eolico":6849.2,"idro":3426.5,"biomasse":2420,"pompaggio":-600,"altro":559.7,"gas":9956.2,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T04:00Z",{"solare":0.0,"eolico":6234.8,"idro":3426.5,"biomasse":2420,"pompaggio":-600,"altro":577.1,"gas":10786.6,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T05:00Z",{"solare":0.0,"eolico":6512.7,"idro":3426.5,"biomasse":2420,"pompaggio":-600,"altro":604.0,"gas":11949.1,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T06:00Z",{"solare":0.0,"eolico":5978.4,"idro":3426.5,"biomasse":2420,"altro":639.9,"gas":13745.7,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T07:00Z",{"solare":779.0,"eolico":5641.3,"idro":3426.5,"biomasse":2420,"altro":681.1,"gas":15072.2,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T08:00Z",{"solare":3172.0,"eolico":5265.5,"idro":3426.5,"biomasse":2420,"altro":720.6,"gas":15232.7,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T09:00Z",{"solare":5042.3,"eolico":4637.1,"idro":3426.6,"biomasse":2420,"altro":749.4,"gas":15395.5,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T10:00Z",{"solare":6622.9,"eolico":4590.5,"idro":3427.4,"biomasse":2420,"altro":760.0,"gas":14766.9,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T11:00Z",{"solare":7139.0,"eolico":4674.9,"idro":3434.3,"biomasse":2420,"altro":749.4,"gas":13993.4,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T12:00Z",{"solare":7282.1,"eolico":4222.3,"idro":3472.2,"biomasse":2420,"altro":720.9,"gas":12918.6,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T13:00Z",{"solare":6280.1,"eolico":4236.1,"idro":3619.1,"biomasse":2420,"altro":683.8,"gas":11752.2,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T14:00Z",{"solare":4344.1,"eolico":3880.6,"idro":4017.0,"biomasse":2420,"altro":654.1,"gas":11494.4,"geotermico":720,"petrolio":90,"carbone":420}],["2026-12-13T15:00Z",{"solare":2025.3,"eolico":3751.2,"idro":4740.5,"biomasse":2420,"altro":653.4,"gas":12608.7,"geotermico":720,"petrolio":90,"carbone":420}]],"import_netto_MW":6450},"estero":{"FR":{"nome":"Francia","import_MW":3100,"export_MW":0,"netto_MW":3100,"istante":"2026-12-13T15:00Z","mix_MW":{"nucleare":45200,"idro":9100,"eolico":6200,"gas":3400,"solare":300,"biomasse":900,"altro":250},"produzione_MW":65350,"rinnovabili_pct":25.2},"CH":{"nome":"Svizzera","import_MW":2800,"export_MW":0,"netto_MW":2800,"istante":"2026-12-13T15:00Z","mix_MW":{"nucleare":2950,"idro":4400,"solare":60,"altro":280},"produzione_MW":7690,"rinnovabili_pct":58.0},"AT":{"nome":"Austria","import_MW":280,"export_MW":0,"netto_MW":280,"istante":"2026-12-13T15:00Z","mix_MW":{"idro":4100,"eolico":1600,"gas":2600,"biomasse":480,"solare":40,"altro":200},"produzione_MW":9020,"rinnovabili_pct":69.0},"SI":{"nome":"Slovenia","import_MW":520,"export_MW":0,"netto_MW":520,"istante":"2026-12-13T15:00Z","mix_MW":{"nucleare":690,"idro":520,"carbone":420,"solare":15,"gas":40},"produzione_MW":1685,"rinnovabili_pct":31.8},"GR":{"nome":"Grecia","import_MW":350,"export_MW":0,"netto_MW":350,"istante":"2026-12-13T15:00Z","mix_MW":{"gas":3300,"eolico":2100,"carbone":650,"idro":700,"solare":90},"produzione_MW":6840,"rinnovabili_pct":42.3},"ME":{"nome":"Montenegro","import_MW":0,"export_MW":420,"netto_MW":-420,"istante":"2026-12-13T15:00Z","mix_MW":{"idro":420,"carbone":210,"eolico":60},"produzione_MW":690,"rinnovabili_pct":69.6},"MT":{"nome":"Malta","import_MW":0,"export_MW":180,"netto_MW":-180,"istante":"2026-12-13T15:00Z","mix_MW":{"gas":240,"solare":4},"produzione_MW":244,"rinnovabili_pct":1.6}},"errori":[]};
+
+const FUELS = [
+  {k:'idro',    n:'Idroelettrico',      c:'--f1', from:['idro'], ren:1},
+  {k:'gas',     n:'Gas',                c:'--f2', from:['gas']},
+  {k:'eolico',  n:'Eolico',             c:'--f3', from:['eolico'], ren:1},
+  {k:'solare',  n:'Solare',             c:'--f4', from:['solare'], ren:1},
+  {k:'fossili', n:'Carbone e petrolio', c:'--f5', from:['carbone','petrolio']},
+  {k:'biogeo',  n:'Bio e geotermico',   c:'--f6', from:['biomasse','geotermico','altre_rinnovabili'], ren:1},
+  {k:'altro',   n:'Accumuli e altro',   c:'--f7', from:['altro','rifiuti','accumulo','pompaggio']},
+  {k:'nucleare',n:'Nucleare',           c:'--f8', from:['nucleare']},
+];
+const IGNOTO={k:'ignoto',n:'Import di origine non nota',c:'--fx'};
+// ordine di impilamento quando c'è il nucleare: rosso accanto al blu dell'idro, mai vicino al magenta del carbone
+const STACK=['nucleare','idro','gas','eolico','solare','fossili','biogeo','altro'];
+const BREVE={fossili:'Carb. e petrolio',biogeo:'Bio e geoterm.',altro:'Accumuli, altro',ignoto:'Non nota'};
+const DA={Francia:'dalla Francia',Svizzera:'dalla Svizzera',Austria:"dall'Austria",Slovenia:'dalla Slovenia',Grecia:'dalla Grecia',Montenegro:'dal Montenegro',Malta:'da Malta'};
+const daPaese=n=>DA[n]||'da '+n, maiusc=t=>t[0].toUpperCase()+t.slice(1);
+const ORDER = ['NORD','CNOR','CSUD','SUD','CALA','SICI','SARD'];
+const LABEL_POS = {NORD:[118,80],CNOR:[150,152],CSUD:[208,214],SUD:[302,250],CALA:[318,332],SICI:[226,390],SARD:[76,282]};
+const ICON_POS  = {NORD:[160,52],CNOR:[118,168],CSUD:[252,238],SUD:[340,262],CALA:[300,360],SICI:[190,370],SARD:[56,318]};
+const FLOWS = { // [punto sul confine italiano, posizione etichetta]
+  FR:[[24,96],[-62,172]], CH:[[82,34],[30,-36]], AT:[[152,20],[196,-36]], SI:[[224,56],[318,14]],
+  ME:[[244,196],[340,150]], GR:[[352,282],[400,342]], MT:[[236,414],[262,478]],
+};
+
+let D=null, metric='prezzo', sel=null, scope='IT', range='oggi', first=true;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt1 = v => v.toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fmtGW = mw => fmt1(mw/1000);
+const fmt0 = v => Math.round(v).toLocaleString('it-IT');
+const P = iso => new Date(iso.replace('Z',':00Z'));
+const tRome = (iso,opt) => P(iso).toLocaleString('it-IT',Object.assign({timeZone:'Europe/Rome'},opt));
+const dayRome = iso => tRome(iso,{year:'numeric',month:'2-digit',day:'2-digit'});
+const svgEl = (tag,attrs={},parent) => {const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const a in attrs)e.setAttribute(a,attrs[a]);if(parent)parent.appendChild(e);return e;};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function groupMix(mix){
+  const g={}; FUELS.forEach(f=>g[f.k]=0);
+  for(const [k,v] of Object.entries(mix||{})){ if(v<=0) continue;
+    const f=FUELS.find(f=>f.from.includes(k))||FUELS[FUELS.length-1]; g[f.k]+=v; }
+  return g;
+}
+const sum = o => Object.values(o).reduce((a,b)=>a+b,0);
+/* stima delle fonti dell'import: il flusso netto da un paese ha il mix di quel paese in quel momento */
+function importParts(E){
+  const g=groupMix(E.mix_MW), t=sum(g), out={};
+  if(!t||!(E.netto_MW>0)) return null;
+  for(const k in g) if(g[k]>0) out[k]=E.netto_MW*g[k]/t;
+  return out;
+}
+function consumoMix(){
+  const it=groupMix(D.italia.mix_MW), c=Object.assign({},it); c.ignoto=0;
+  for(const E of Object.values(D.estero||{})){ if(!(E.netto_MW>0)) continue;
+    const p=importParts(E); if(!p){c.ignoto+=E.netto_MW;continue;} for(const k in p) c[k]=(c[k]||0)+p[k]; }
+  // quello che esportiamo esce con lo stesso mix: resta l'energia usata in Italia
+  const t=sum(c), ex=Object.values(D.estero||{}).reduce((a,E)=>a+Math.max(0,-(E.netto_MW||0)),0);
+  if(t>ex) for(const k in c) c[k]*=(t-ex)/t;
+  return {it,c};
+}
+/* i totali nazionali valgono solo se hanno risposto tutte le zone */
+const zoneMancanti=()=>ORDER.filter(z=>!(D.zone[z]&&D.zone[z].mix_MW));
+const completa=()=>!!D.italia.mix_MW&&!zoneMancanti().length;
+const VUOTO='<p class="vuoto">Dato nazionale non disponibile: ENTSO-E non ha risposto per tutte le zone.<br>Torna da solo al prossimo aggiornamento riuscito.</p>';
+const passo=(n,pw)=>[1,2,3,4,6,8,12].find(k=>pw*k/Math.max(1,n-1)>=54)||12;
+const fuelOf=k=>k==='ignoto'?IGNOTO:FUELS.find(f=>f.k===k);
+
+/* ---------- numeri che contano ---------- */
+function countTo(el,to,fmt,suffix=''){
+  const from=el._v??0; el._v=to; el._n=(el._n||0)+1; const giro=el._n;
+  if(reduce||to==null){el.innerHTML=to==null?'—':fmt(to)+suffix;return;}
+  const t0=performance.now(),dur=first?1400:700;
+  const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/dur)),e=1-Math.pow(1-k,3);if(el._n!==giro)return;el.innerHTML=fmt(from+(to-from)*e)+suffix;if(k<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+}
+
+/* ---------- tooltip ---------- */
+const tip=document.getElementById('tip');
+function showTip(html,ev){tip.innerHTML=html;tip.style.display='block';
+  const w=tip.offsetWidth,h=tip.offsetHeight;let x=ev.clientX+14,y=ev.clientY+14;
+  if(x+w>innerWidth-8)x=ev.clientX-w-14; if(y+h>innerHeight-8)y=ev.clientY-h-14;
+  tip.style.left=x+'px';tip.style.top=y+'px';}
+const hideTip=()=>tip.style.display='none';
+const row=(a,b,c)=>`<div class="r"><span>${c?`<i style="background:${c}"></i>`:''}${a}</span><span>${b}</span></div>`;
+
+/* ---------- frase e riquadri ---------- */
+function weightedPrice(){let s=0,w=0;for(const z of ORDER){const Z=D.zone[z];if(Z&&Z.prezzo_EUR_MWh!=null&&Z.carico_MW){s+=Z.prezzo_EUR_MWh*Z.carico_MW;w+=Z.carico_MW;}}return w?s/w:null;}
+function renderHero(){
+  const it=D.italia, ok=completa(), g=groupMix(it.mix_MW), tot=sum(g)||1;
+  const top=Object.entries(g).sort((a,b)=>b[1]-a[1]);
+  const name=k=>FUELS.find(f=>f.k===k).n.toLowerCase();
+  const conArt=k=>({gas:'il gas',eolico:"l'eolico",solare:'il solare',idro:"l'idroelettrico",fossili:'carbone e petrolio',biogeo:'bio e geotermico',altro:'accumuli e altre fonti',nucleare:'il nucleare'})[k];
+  const pct=k=>Math.round(100*g[k]/tot), imp=Object.values(D.estero||{}).filter(e=>e.netto_MW!=null).length===7?it.import_netto_MW:null;
+  const est=Object.values(D.estero||{}).filter(e=>e.netto_MW>50).sort((a,b)=>b.netto_MW-a.netto_MW);
+  let s=it.carico_MW?`L'Italia sta usando <b>${fmtGW(it.carico_MW)} GW</b> di elettricità. `:'';
+  if(ok){
+    s+=`La prima fonte è ${conArt(top[0][0])} con il <b>${pct(top[0][0])}%</b>, poi ${conArt(top[1][0])} (${pct(top[1][0])}%); le rinnovabili coprono il <b>${Math.round(it.rinnovabili_pct||0)}%</b> della produzione. `;
+    if(imp>50) s+=`Stiamo importando <b>${fmtGW(imp)} GW</b>${est.length?', soprattutto '+est.slice(0,2).map(e=>daPaese(e.nome)).join(' e '):''}.`;
+    else if(imp<-50) s+=`Stiamo esportando <b>${fmtGW(-imp)} GW</b> verso i paesi vicini.`;
+    const ren=ORDER.map(z=>D.zone[z]).sort((a,b)=>b.rinnovabili_pct-a.rinnovabili_pct)[0];
+    s+=` La zona più verde è ${ren.nome} (${Math.round(ren.rinnovabili_pct)}% rinnovabili).`;
+    const {c}=consumoMix(), ct=sum(c)||1;
+    if((c.nucleare||0)/ct>0.01) s+=` Contando l'import, circa il <b>${Math.round(100*c.nucleare/ct)}%</b> dell'elettricità che usiamo è nucleare.`;
+  } else s+='La produzione nazionale in questo momento non è disponibile.';
+  document.getElementById('summary').innerHTML=s;
+  const av=document.getElementById('avviso'), zm=zoneMancanti();
+  av.style.display=ok?'none':'';
+  if(!ok) av.textContent=`ENTSO-E, la fonte dei dati, non ha risposto per ${zm.length===7?'nessuna zona':zm.map(z=>(D.zone[z]||{}).nome||z).join(', ')}. I totali nazionali restano vuoti finché non arrivano tutte le zone.`;
+  countTo(document.getElementById('t-load'),it.carico_MW?it.carico_MW/1000:null,fmt1,'<small>GW</small>');
+  countTo(document.getElementById('t-prod'),ok?it.produzione_MW/1000:null,fmt1,'<small>GW</small>');
+  countTo(document.getElementById('t-ren'),ok?it.rinnovabili_pct:null,v=>Math.round(v),'<small>%</small>');
+  countTo(document.getElementById('t-gas'),ok?100*g.gas/tot:null,v=>Math.round(v),'<small>%</small>');
+  countTo(document.getElementById('t-imp'),imp==null?null:imp/1000,v=>(v>=0?'+':'−')+fmt1(Math.abs(v)),'<small>GW</small>');
+  document.getElementById('t-imp-n').textContent=imp==null?'non disponibile':imp>=0?'stiamo importando':'stiamo esportando';
+  const p=weightedPrice(); countTo(document.getElementById('t-price'),p,fmt0,'<small>€/MWh</small>');
+  document.getElementById('t-prod-n').textContent=ok?`prima fonte: ${name(top[0][0])}`:'dati incompleti';
+}
+
+/* ---------- mappa ---------- */
+const METRICS={
+  prezzo:{lab:'€/MWh',minSpan:30,get:z=>z.prezzo_EUR_MWh,f:v=>fmt0(v)+' €'},
+  rinn:{lab:'% rinnovabili',minSpan:20,get:z=>z.rinnovabili_pct,f:v=>Math.round(v)+'%'},
+  saldo:{lab:'GW prodotti − consumati',minSpan:2,get:z=>(z.produzione_MW!=null&&z.carico_MW!=null)?(z.produzione_MW-z.carico_MW)/1000:null,f:v=>(v>=0?'+':'−')+fmt1(Math.abs(v))+' GW'},
+};
+function seqColor(t){const s=['--s1','--s2','--s3','--s4','--s5','--s6','--s7'];return css(s[Math.max(0,Math.min(6,Math.round(t*6)))]);}
+function turbine(g,x,y,size,dur){
+  const t=svgEl('g',{class:'turb',transform:`translate(${x},${y})`},g);
+  svgEl('line',{x1:0,y1:0,x2:0,y2:size*1.5,stroke:'#dfe7ef','stroke-width':1.6,'stroke-opacity':.9,'stroke-linecap':'round'},t);
+  const r=svgEl('g',{class:'rot'},t); r.style.animationDuration=dur+'s';
+  svgEl('circle',{r:size*1.02,fill:'transparent'},r); // box simmetrico per la rotazione
+  for(const a of [0,120,240]) svgEl('path',{d:`M0,-1 L${-size*.16},${-size} L${size*.16},${-size} Z`,fill:'#eef3f8',stroke:'#0b0f15','stroke-width':.7,transform:`rotate(${a})`},r);
+  svgEl('circle',{r:size*.14,fill:'#9fb0c2'},r);
+}
+function renderMap(){
+  const box=document.getElementById('map');box.innerHTML='';
+  const pic=box.clientWidth<440, K=pic?1.42:1;
+  const svg=svgEl('svg',{viewBox:pic?'-118 -66 572 588':'-100 -52 540 556',role:'group','aria-label':'Mappa delle zone elettriche italiane'},box);
+  const defs=svgEl('defs',{},svg);
+  const fl=svgEl('filter',{id:'glow',filterUnits:'userSpaceOnUse',x:-110,y:-50,width:560,height:560},defs);
+  svgEl('feGaussianBlur',{stdDeviation:'3',result:'b'},fl);const m=svgEl('feMerge',{},fl);svgEl('feMergeNode',{in:'b'},m);svgEl('feMergeNode',{in:'SourceGraphic'},m);
+  const M=METRICS[metric];
+  const vals=ORDER.map(z=>D.zone[z]&&M.get(D.zone[z])).filter(v=>v!=null);
+  let lo=vals.length?Math.min(...vals):0,hi=vals.length?Math.max(...vals):1;
+  if(metric==='saldo'){const a=Math.max(Math.abs(lo),Math.abs(hi),1);lo=-a;hi=a;}
+  else if(hi-lo<M.minSpan){const c=(hi+lo)/2;lo=c-M.minSpan/2;hi=c+M.minSpan/2;}
+  const color=v=>{
+    if(metric==='saldo'){ // divergente: consuma più di quanto produce (arancio) ↔ produce di più (azzurro)
+      const t=v/hi; return t>=0?`color-mix(in oklab, #2a3442, ${css('--accent')} ${Math.round(100*Math.min(1,t))}%)`:`color-mix(in oklab, #2a3442, #e76624 ${Math.round(100*Math.min(1,-t))}%)`;}
+    return seqColor((v-lo)/(hi-lo));};
+  const gz=svgEl('g',{},svg);
+  for(const z of ORDER){
+    const Z=D.zone[z]||{nome:z};const v=M.get(Z);
+    const p=svgEl('path',{d:ZONE_SVG.paths[z],class:'zone'+(sel===z?' sel':''),tabindex:0,role:'button','aria-label':`${Z.nome}: ${v!=null?M.f(v):'non disponibile'}`},gz);
+    p.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();selectZone(sel===z?null:z);}});
+    p.style.fill=v!=null?color(v):'#222a35';
+    p.addEventListener('mousemove',ev=>showTip(zoneTip(z),ev));
+    p.addEventListener('mouseleave',hideTip);
+    p.addEventListener('click',()=>selectZone(sel===z?null:z));
+  }
+  if(sel){const s=gz.querySelector('.zone.sel');gz.appendChild(s);}
+  // flussi con l'estero, animati: spessore e velocità crescono con i MW
+  const gf=svgEl('g',{},svg);
+  for(const [k,[[ax,ay],[lx,ly]]] of Object.entries(FLOWS)){
+    const E=(D.estero||{})[k]; if(!E||E.netto_MW==null) continue;
+    const net=E.netto_MW, imp=net>=0, mw=Math.abs(net);
+    const dx=ax-lx,dy=ay-ly,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+    const tt=Math.min(44/Math.max(Math.abs(ux),1e-6),18/Math.max(Math.abs(uy),1e-6));
+    const x1=lx+3+ux*tt,y1=ly+5+uy*tt,x2=ax-ux*3,y2=ay-uy*3;
+    if(mw>=1){
+      const w=Math.max(2,Math.min(7,1.5+mw/600)), col=imp?css('--imp'):css('--exp');
+      svgEl('line',{x1,y1,x2,y2,class:'flowbase',stroke:col,'stroke-width':w+4},gf);
+      const ln=svgEl('line',{x1,y1,x2,y2,class:'flowline'+(imp?'':' exp'),stroke:col,'stroke-width':w,'stroke-dasharray':'6 6',filter:'url(#glow)'},gf);
+      ln.style.animationDuration=Math.max(.35,Math.min(2.5,1400/mw))+'s';
+    }
+    const t=svgEl('text',{x:lx,y:ly,'text-anchor':'middle',class:'ftxt'},gf);
+    const a=svgEl('tspan',{x:lx,dy:-2,'font-weight':'600'},t);a.textContent=E.nome;
+    const b=svgEl('tspan',{x:lx,dy:14,class:'n'},t);
+    b.setAttribute('dy',14*K);
+    b.textContent=E.netto_MW==null?'n.d.':mw<1?'nessuno scambio':(imp?'→ ':'← ')+fmtGW(mw)+' GW';
+    const gm=groupMix(E.mix_MW),tm=sum(gm);
+    if(tm){let x0=lx-22;for(const f of STACK.map(fuelOf)){const w=44*gm[f.k]/tm;if(w<=0)continue;svgEl('rect',{x:x0,y:ly+3+14*K,width:Math.max(0,w-.6),height:4*K,fill:css(f.c)},gf);x0+=w;}}
+  }
+  // pale eoliche (velocità ∝ MW eolici della zona) e sole (se il solare produce)
+  const gi=svgEl('g',{},svg);
+  for(const z of ORDER){const mix=(D.zone[z]||{}).mix_MW||{};const [x,y]=ICON_POS[z];
+    const w=mix.eolico||0, s=mix.solare||0;
+    if(w>=40) turbine(gi,x,y,w>1500?9:w>500?8:7,Math.max(.6,Math.min(6,1500/w)));
+    if(s>=100){const sx=x+(w>=40?20:0),sy=y+3,r=Math.min(8,4+s/800);
+      const g=svgEl('g',{class:'sun',transform:`translate(${sx},${sy})`},gi);
+      svgEl('circle',{r:r+4,fill:css('--f4'),opacity:.25},g);svgEl('circle',{r,fill:css('--f4')},g);}
+  }
+  for(const z of ORDER){
+    const Z=D.zone[z]||{nome:z};const v=M.get(Z);const [x,y]=LABEL_POS[z];
+    const t=svgEl('text',{x,y,'text-anchor':'middle',class:'zlab'},svg);
+    const a=svgEl('tspan',{x,dy:0},t);a.textContent=Z.nome;
+    const b=svgEl('tspan',{x,dy:15*K,class:'v'},t);b.textContent=v!=null?M.f(v):'n.d.';
+  }
+  document.getElementById('sc-min').textContent=metric==='saldo'?'consuma di più':M.f(lo);
+  document.getElementById('sc-max').textContent=metric==='saldo'?'produce di più':M.f(hi);
+  document.getElementById('sc-bar').style.background=metric==='saldo'
+    ?`linear-gradient(90deg,#e76624,#2a3442,${css('--accent')})`
+    :`linear-gradient(90deg,${[0,1,2,3,4,5,6].map(i=>seqColor(i/6)).join(',')})`;
+}
+function zoneTip(z){const Z=D.zone[z]||{};
+  const eta=Z.istante?`<div style="color:var(--ink3);margin-top:4px">produzione delle ${tRome(Z.istante,{hour:'2-digit',minute:'2-digit'})}</div>`:'';
+  return `<b>${Z.nome||z}</b>`+row('Consumo',Z.carico_MW!=null?fmtGW(Z.carico_MW)+' GW':'n.d.')+row('Produzione',Z.produzione_MW!=null?fmtGW(Z.produzione_MW)+' GW':'n.d.')+
+    row('Rinnovabili',Z.rinnovabili_pct!=null?Math.round(Z.rinnovabili_pct)+'%':'n.d.')+row('Eolico',fmtGW((Z.mix_MW||{}).eolico||0)+' GW')+
+    row('Prezzo',Z.prezzo_EUR_MWh!=null?fmt0(Z.prezzo_EUR_MWh)+' €/MWh':'n.d.')+eta;}
+
+/* ---------- Sankey: fonti → Italia → uso ---------- */
+function renderSankey(){
+  const box=document.getElementById('sankey');box.innerHTML='';
+  if(!completa()){box.innerHTML=VUOTO;return;}
+  const it=D.italia, g=groupMix(it.mix_MW), stretto=box.clientWidth<440, soglia=sum(g)*.004;
+  const left=FUELS.map(f=>({n:stretto&&BREVE[f.k]||f.n,v:g[f.k],c:css(f.c)})).filter(x=>x.v>=soglia).sort((a,b)=>b.v-a.v);
+  let altri=0;
+  let altriParts={};
+  for(const [k,E] of Object.entries(D.estero||{})){if(E.netto_MW>0){const parts=importParts(E)||{ignoto:E.netto_MW};
+    if(E.netto_MW>=150) left.push({n:maiusc(daPaese(E.nome)),v:E.netto_MW,c:css('--imp'),est:1,parts});
+    else {altri+=E.netto_MW;for(const q in parts)altriParts[q]=(altriParts[q]||0)+parts[q];} }}
+  if(altri>0) left.push({n:'Da altri paesi',v:altri,c:css('--imp'),est:1,parts:altriParts});
+  const tot=left.reduce((a,b)=>a+b.v,0); if(!tot){box.innerHTML='<p class="sub">Dati non disponibili.</p>';return;}
+  const right=[]; let ex=0;
+  for(const E of Object.values(D.estero||{})) if(E.netto_MW<0){right.push({n:'Verso '+E.nome,v:-E.netto_MW,c:css('--exp')});ex+=-E.netto_MW;}
+  right.sort((a,b)=>b.v-a.v); right.unshift({n:'Usata in Italia',v:tot-ex,c:'#c9d4df'});
+  const W=Math.max(290,box.clientWidth),H=Math.max(400,Math.min(560,W*0.9)),mt=26,mb=10,gap=5;
+  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,height:H},box);
+  const k=(H-mt-mb-gap*(left.length-1))/tot;
+  const xL=stretto?138:Math.min(160,W*.3),xM=stretto?W*.62:W*.5,xR=stretto?W-94:W-Math.min(175,W*.32),nw=8;
+  // nodi a sinistra
+  let y=mt,ym=mt+gap*(left.length-1)/2;
+  const midTop=mt+(H-mt-mb-tot*k)/2; let yM=midTop;
+  const gb=svgEl('g',{},svg);
+  let lastLab=-99;
+  left.forEach((s,i)=>{
+    const h=Math.max(1.5,s.v*k);
+    if(!s.parts) svgEl('rect',{x:xL-nw,y,width:nw,height:h,rx:2,fill:s.c},svg);
+    const hb=s.v*k, y0=y,y1=y+hb, m0=yM,m1=yM+hb, cx=(xL+xM)/2;
+    const d=`M${xL},${y0}C${cx},${y0} ${cx},${m0} ${xM},${m0}L${xM},${m1}C${cx},${m1} ${cx},${y1} ${xL},${y1}Z`;
+    let band;
+    if(s.parts){ // banda dell'import divisa nelle fonti stimate del paese
+      const order=[...STACK,'ignoto'].filter(q=>s.parts[q]>0);
+      let a0=y0,b0=m0; band=svgEl('g',{class:'band',opacity:.55},gb);
+      order.forEach(q=>{const hh=s.parts[q]*k;const col=css(fuelOf(q).c);
+        svgEl('path',{d:`M${xL},${a0}C${cx},${a0} ${cx},${b0} ${xM},${b0}L${xM},${b0+hh}C${cx},${b0+hh} ${cx},${a0+hh} ${xL},${a0+hh}Z`,fill:col},band);
+        svgEl('rect',{x:xL-nw,y:a0,width:nw,height:Math.max(.8,hh),fill:col},svg);
+        a0+=hh;b0+=hh;});
+    } else band=svgEl('path',{d,fill:s.c,opacity:.42,class:'band'},gb);
+    if(hb>3){const st=svgEl('path',{d:`M${xL},${(y0+y1)/2}C${cx},${(y0+y1)/2} ${cx},${(m0+m1)/2} ${xM},${(m0+m1)/2}`,class:'stream','stroke-width':Math.max(1,hb*.55)},gb);
+      st.style.animationDuration=(1.2+Math.random()*.8)+'s';}
+    band.addEventListener('mousemove',ev=>showTip(`<b>${s.n}</b>`+row('Adesso',fmtGW(s.v)+' GW')+row('Quota',Math.round(100*s.v/tot)+'%')+
+      (s.parts?`<div style="border-top:1px solid #2c3644;margin:5px 0 3px"></div><div style="color:var(--ink2);margin-bottom:3px">fonti stimate</div>`+
+        Object.entries(s.parts).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>=1).map(([q,v])=>row(fuelOf(q).n,Math.round(100*v/s.v)+'%',css(fuelOf(q).c))).join(''):''),ev));
+    band.addEventListener('mouseleave',hideTip);
+    let ly=y+h/2+4; if(ly-lastLab<13) ly=lastLab+13; lastLab=ly;
+    const t=svgEl('text',{x:xL-nw-8,y:ly,'text-anchor':'end',class:'slab'},svg);
+    t.innerHTML=`${s.n} <tspan class="p">${Math.round(100*s.v/tot)}%</tspan>`;
+    y+=hb+gap; yM+=hb;
+  });
+  let fondo=lastLab;
+  // nodo centrale
+  svgEl('rect',{x:xM,y:midTop,width:12,height:tot*k,rx:3,fill:'#e8eef4'},svg);
+  const tl=svgEl('text',{x:xM+6,y:midTop-8,'text-anchor':'middle',class:'slab','font-weight':'700'},svg);tl.textContent=`Italia · ${fmtGW(tot)} GW`;
+  // a destra
+  let yr=midTop, yo=midTop; const gapR=right.length>1?6:0; lastLab=-99;
+  right.forEach((s,i)=>{
+    const hb=s.v*k, m0=yr,m1=yr+hb, y0=yo,y1=yo+hb, cx=(xM+12+xR)/2;
+    const d=`M${xM+12},${m0}C${cx},${m0} ${cx},${y0} ${xR},${y0}L${xR},${y1}C${cx},${y1} ${cx},${m1} ${xM+12},${m1}Z`;
+    const band=svgEl('path',{d,fill:s.c,opacity:.32,class:'band'},gb);
+    if(hb>3){svgEl('path',{d:`M${xM+12},${(m0+m1)/2}C${cx},${(m0+m1)/2} ${cx},${(y0+y1)/2} ${xR},${(y0+y1)/2}`,class:'stream','stroke-width':Math.max(1,hb*.55)},gb);}
+    band.addEventListener('mousemove',ev=>showTip(`<b>${s.n}</b>`+row('Adesso',fmtGW(s.v)+' GW'),ev));
+    band.addEventListener('mouseleave',hideTip);
+    svgEl('rect',{x:xR,y:y0,width:nw,height:Math.max(1.5,hb),rx:2,fill:s.c},svg);
+    let ly=y0+hb/2+4; const dl=stretto?29:13; if(ly-lastLab<dl) ly=lastLab+dl; lastLab=ly;
+    const t=svgEl('text',{x:xR+nw+8,y:ly,class:'slab'},svg);
+    t.innerHTML=stretto?`${s.n.replace('Usata in ','In ').replace('Verso ','')}<tspan class="p" x="${xR+nw+8}" dy="14">${fmtGW(s.v)} GW</tspan>`:`${s.n} <tspan class="p">${fmtGW(s.v)} GW</tspan>`;
+    yr+=hb; yo+=hb+gapR;
+  });
+  fondo=Math.max(fondo,lastLab+(stretto?14:0))+10; if(fondo>H){svg.setAttribute('viewBox',`0 0 ${W} ${fondo}`);svg.setAttribute('height',fondo);}
+}
+
+/* ---------- grafico generico ---------- */
+function frame(box,h){box.innerHTML='';const W=Math.max(320,box.clientWidth);const svg=svgEl('svg',{viewBox:`0 0 ${W} ${h}`,height:h},box);return {svg,W,h};}
+function niceStep(v){const p=Math.pow(10,Math.floor(Math.log10(v)));const m=v/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;}
+function reveal(svg,x,y,w,h,id){ // animazione "si disegna da sinistra a destra"
+  const defs=svgEl('defs',{},svg);const cp=svgEl('clipPath',{id},defs);const r=svgEl('rect',{x,y:y-4,width:reduce?w:0,height:h+8},cp);
+  if(!reduce){const t0=performance.now();const st=t=>{const k=Math.max(0,Math.min(1,(t-t0)/1300)),e=1-Math.pow(1-k,3);r.setAttribute('width',w*e);if(k<1)requestAnimationFrame(st);};requestAnimationFrame(st);}
+  return `url(#${id})`;
+}
+
+/* ---------- la giornata ---------- */
+function dayData(){
+  let hist=(D.italia.storico_mix||[]).map(([t,m])=>({t,g:groupMix(m)}));
+  if(hist.length>2){const s=h=>sum(h.g);if(s(hist[hist.length-1])<0.9*s(hist[hist.length-2]))hist.pop();}
+  const loadMap={};
+  if(D.italia.storico_carico&&D.italia.storico_carico.length){for(const [t,v] of D.italia.storico_carico)loadMap[t]=v;}
+  else{for(const z of ORDER)for(const [t,v] of ((D.zone[z]||{}).storico_carico||[]))loadMap[t]=(loadMap[t]||0)+v;}
+  if(!completa()&&D.italia.completo===undefined) hist=[]; // file della versione precedente
+  const today=dayRome(D.aggiornato);
+  const oggi=hist.filter(p=>dayRome(p.t)===today);
+  return {hist,oggi,loadMap};
+}
+function renderDay(){
+  const {hist,oggi,loadMap}=dayData();
+  let useToday=range==='oggi'&&oggi.length>=2;
+  const H=useToday?oggi:hist;
+  document.getElementById('day-t').textContent=range==='oggi'?'Oggi, ora per ora':'Ultime 24 ore';
+  document.getElementById('day-s').textContent=useToday?'Produzione per fonte e consumo, dalla mezzanotte a adesso (GW, medie orarie)':'Produzione per fonte e consumo (GW, medie orarie)';
+  const leg=document.getElementById('legday');
+  leg.innerHTML=FUELS.filter(f=>f.k!=='nucleare').map(f=>`<span><span class="dot" style="background:var(${f.c})"></span>${f.n}</span>`).join('')+
+    `<span><svg width="18" height="10"><line x1="0" y1="5" x2="18" y2="5" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/></svg>Consumo</span>`;
+  const box=document.getElementById('cday');
+  if(H.length<2){box.innerHTML='<p class="vuoto">Le ore di oggi compaiono appena arrivano i dati di tutte le zone.</p>';['g-prod','g-load','g-ren'].forEach(k=>countTo(document.getElementById(k),null));document.getElementById('daymix').innerHTML='';document.getElementById('conf').style.display='none';return;}
+  // grafico ad aree impilate
+  const {svg,W,h}=frame(box,300);const ml=40,mr=12,mt=10,mb=26,pw=W-ml-mr,ph=h-mt-mb;
+  const tots=H.map(p=>sum(p.g));
+  const vmax=Math.max(...tots,...H.map(p=>loadMap[p.t]||0))/1000;const step=niceStep(vmax/4),nT=Math.ceil(vmax/step),ymax=nT*step*1000;
+  const X=i=>ml+pw*i/(H.length-1), Y=v=>mt+ph*(1-v/ymax);
+  const defs=svgEl('defs',{},svg);
+  const ax=svgEl('g',{class:'ax'},svg);
+  for(let k=0;k<=nT;k++){const v=ymax*k/nT,y=Y(v);svgEl('line',{x1:ml,x2:W-mr,y1:y,y2:y,class:k?'gl':'base'},ax);
+    const t=svgEl('text',{x:ml-8,y:y+4,'text-anchor':'end'},ax);t.textContent=fmt0(v/1000);}
+  const every=passo(H.length,pw);
+  H.forEach((p,i)=>{if((i%every===0&&H.length-1-i>=every)||i===H.length-1){const t=svgEl('text',{x:X(i),y:h-8,'text-anchor':i===H.length-1?'end':i===0?'start':'middle'},ax);t.textContent=tRome(p.t,{hour:'2-digit',minute:'2-digit'});}});
+  const clip=reveal(svg,ml,mt,pw,ph,'clipday');
+  const ga=svgEl('g',{'clip-path':clip},svg);
+  const base=H.map(()=>0);
+  FUELS.forEach(f=>{
+    if(Math.max(...H.map(p=>p.g[f.k]))<=0) return;
+    const top=H.map((p,i)=>base[i]+p.g[f.k]);
+    const gid='gr'+f.k;const lg=svgEl('linearGradient',{id:gid,x1:0,x2:0,y1:0,y2:1},defs);
+    svgEl('stop',{offset:'0','stop-color':css(f.c),'stop-opacity':1},lg);svgEl('stop',{offset:'1','stop-color':css(f.c),'stop-opacity':.78},lg);
+    let d='M'+top.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('L');
+    d+='L'+base.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).reverse().join('L')+'Z';
+    svgEl('path',{d,fill:`url(#${gid})`,stroke:css('--surface'),'stroke-width':1},ga);
+    top.forEach((v,i)=>base[i]=v);
+  });
+  const lp=H.map((p,i)=>loadMap[p.t]!=null?`${X(i).toFixed(1)},${Y(loadMap[p.t]).toFixed(1)}`:null).filter(Boolean);
+  if(lp.length>1)svgEl('path',{d:'M'+lp.join('L'),fill:'none',stroke:'#fff','stroke-width':2,'stroke-dasharray':'5 4'},ga);
+  // punto "adesso" che pulsa sull'ultimo valore
+  if(useToday){const i=H.length-1;const c=svgEl('circle',{cx:X(i),cy:Y(tots[i]),r:4,fill:'#fff'},svg);
+    if(!reduce){const a=svgEl('animate',{attributeName:'r',values:'4;8;4',dur:'1.8s',repeatCount:'indefinite'},c);svgEl('animate',{attributeName:'opacity',values:'1;.35;1',dur:'1.8s',repeatCount:'indefinite'},c);}}
+  const cross=svgEl('line',{y1:mt,y2:mt+ph,stroke:'#8796a8','stroke-width':1,visibility:'hidden'},svg);
+  const hit=svgEl('rect',{x:ml,y:mt,width:pw,height:ph,fill:'transparent'},svg);
+  hit.addEventListener('mousemove',ev=>{const r=svg.getBoundingClientRect();const x=(ev.clientX-r.left)*W/r.width;
+    const i=Math.max(0,Math.min(H.length-1,Math.round((x-ml)/pw*(H.length-1))));
+    cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));cross.setAttribute('visibility','visible');const p=H[i];
+    showTip(`<b>${tRome(p.t,{weekday:'short',hour:'2-digit',minute:'2-digit'})}</b>`+FUELS.slice().reverse().filter(f=>p.g[f.k]>0).map(f=>row(f.n,fmtGW(p.g[f.k])+' GW',css(f.c))).join('')+
+      `<div style="border-top:1px solid #2c3644;margin:5px 0 3px"></div>`+row('Produzione',fmtGW(tots[i])+' GW')+(loadMap[p.t]!=null?row('Consumo',fmtGW(loadMap[p.t])+' GW'):''),ev);});
+  hit.addEventListener('mouseleave',()=>{cross.setAttribute('visibility','hidden');hideTip();});
+
+  // totali della giornata: ogni media oraria (MW) vale un'ora → MWh
+  const S=useToday?oggi:hist; const byF={};FUELS.forEach(f=>byF[f.k]=0);
+  let prod=0,load=0; for(const p of S){for(const f of FUELS)byF[f.k]+=p.g[f.k];prod+=sum(p.g);if(loadMap[p.t]!=null)load+=loadMap[p.t];}
+  const ren=FUELS.filter(f=>f.ren).reduce((a,f)=>a+byF[f.k],0);
+  document.getElementById('k-prod').textContent=useToday?'Prodotti oggi':'Prodotti in 24 ore';
+  document.getElementById('k-load').textContent=useToday?'Consumati oggi':'Consumati in 24 ore';
+  countTo(document.getElementById('g-prod'),prod/1000,fmt0,'<small>GWh</small>');
+  countTo(document.getElementById('g-load'),load/1000,fmt0,'<small>GWh</small>');
+  countTo(document.getElementById('g-ren'),prod?100*ren/prod:null,v=>Math.round(v),'<small>%</small>');
+  const rows=FUELS.map(f=>({f,v:byF[f.k]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);const mx=Math.max(...rows.map(r=>r.v),1);
+  const dm=document.getElementById('daymix');
+  dm.innerHTML=rows.map(({f,v})=>`<div class="mrow"><div class="nm"><span class="dot" style="background:var(${f.c})"></span>${f.n}</div>
+    <div class="track"><div class="fill" data-w="${(100*v/mx).toFixed(1)}" style="background:var(${f.c})"></div></div><div class="num">${fmt0(v/1000)} GWh</div></div>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>dm.querySelectorAll('.fill').forEach(e=>e.style.width=e.dataset.w+'%')));
+  renderConfronto();
+}
+
+/* ---------- oggi contro un anno fa (364 giorni: stesso giorno della settimana) ---------- */
+const giorniDa=(g,n)=>new Date(Date.parse(g+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
+const giornoRif=g=>{ // stesso giorno della settimana, ma nelle feste conta la data
+  const r=giorniDa(g,-364), festa=x=>{const m=x.slice(5);return m>='12-24'||m<='01-06'||['04-25','05-01','06-02','08-15','11-01','12-08'].includes(m);};
+  if(!festa(g)&&!festa(r))return r;
+  const m=g.slice(5)==='02-29'?'02-28':g.slice(5);return (g.slice(0,4)-1)+'-'+m;
+};
+const oggiISO=()=>new Date(+P(D.aggiornato)).toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
+const cacheGiorni={};
+async function giornoArchivio(g){
+  if(!cacheGiorni[g]) cacheGiorni[g]=fetch(`archivio/${g.slice(0,4)}/${g}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).catch(e=>{delete cacheGiorni[g];throw e;});
+  return cacheGiorni[g];
+}
+function prezzoMedio(prz,car,n){let a=0,b=0;for(const z of ORDER)for(let h=0;h<n;h++){const p=(prz[z]||[])[h],w=(car[z]||[])[h]||1;if(p!=null){a+=p*w;b+=w;}}return b?a/b:null;}
+async function renderConfronto(){
+  const box=document.getElementById('conf'); if(!A){return;}
+  const {oggi:tutte,loadMap}=dayData(), rif=giornoRif(oggiISO());
+  const fin=tutte.findIndex(p=>loadMap[p.t]==null), oggi=fin>=2?tutte.slice(0,fin):tutte, n=oggi.length; // solo ore con produzione e consumo
+  if(n<2||(A.sospetti||[]).includes(rif)){box.style.display='none';return;}
+  let d;try{d=await giornoArchivio(rif);}catch(e){box.style.display='none';return;}
+  const somma=(a,m)=>a.slice(0,m).reduce((x,v)=>x+(v||0),0), r={};FUELS.forEach(f=>r[f.k]=0);
+  for(let h=0;h<n;h++){const m={};for(const c in d.italia.mix)m[c]=d.italia.mix[c][h];const g=groupMix(m);for(const k in g)r[k]+=g[k];}
+  const o={};FUELS.forEach(f=>o[f.k]=oggi.reduce((x,p)=>x+p.g[f.k],0));
+  const cons=oggi.every(p=>loadMap[p.t]!=null)?oggi.reduce((x,p)=>x+loadMap[p.t],0):null, consR=somma(d.italia.carico||[],n);
+  const ren=x=>100*FUELS.filter(f=>f.ren).reduce((a,f)=>a+x[f.k],0)/(sum(x)||1);
+  const pz={},cz={},pr={},cr={};
+  for(const z of ORDER){const Z=D.zone[z]||{},R=d.zone[z]||{},m=new Map(Z.prezzi||[]),q=new Map(Z.storico_carico||[]);
+    pz[z]=oggi.map(p=>m.get(p.t));cz[z]=oggi.map(p=>q.get(p.t));pr[z]=R.prezzo;cr[z]=R.carico;}
+  const p1=prezzoMedio(pz,cz,n),p0=prezzoMedio(pr,cr,n);
+  const var_=(a,b)=>a==null||!b?'n.d.':`${a>=b?'+':'−'}${Math.abs(100*(a-b)/b).toLocaleString('it-IT',{maximumFractionDigits:0})}%`;
+  const cella=(k,v,p)=>`<div><div class="k">${k}</div><div class="v">${v}</div><div class="p">${p}</div></div>`;
+  box.innerHTML=`<h2>Rispetto a un anno fa</h2><p class="sub">Le prime ${n} ore di oggi a confronto con le stesse ore di ${giornoLungo(rif)}</p><div class="cg">`+
+    cella('Consumo',var_(cons,consR),`${fmt0(consR/1000)} GWh allora`)+
+    cella('Gas',var_(o.gas,r.gas),`${fmt0(r.gas/1000)} GWh allora`)+
+    cella('Rinnovabili',Math.round(ren(o))+'%',`${Math.round(ren(r))}% allora`)+
+    cella('Prezzo medio',p1!=null?fmt0(p1)+' €':'n.d.',p0!=null?`${fmt0(p0)} € allora`:'')+'</div>';
+  box.style.display='';
+}
+
+/* ---------- record ---------- */
+async function loadRecord(){
+  let R;try{const r=await fetch('archivio/record.json',{cache:'no-cache'});if(!r.ok)throw 0;R=await r.json();}catch(e){return;}
+  const giorno=q=>q.length>10?P(q).toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'}):q;
+  const data=q=>q.length>10?tRome(q,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):new Date(q+'T12:00:00Z').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+  const v=(k,col,r,val,u)=>r?`<button class="rec" data-g="${giorno(r.quando)}"><div class="k">${col?`<span class="dot" style="background:var(${col})"></span>`:''}${k}</div><div class="v">${val(r.valore)}<small>${u}</small></div><div class="d">${data(r.quando)}</div></button>`:'';
+  const a=R.altri||{};
+  document.getElementById('recs').innerHTML=['gas','solare','idro','eolico','fossili','biogeo'].map(k=>v(fuelOf(k).n,fuelOf(k).c,(R.fonti[k]||{}).ora,fmtGW,'GW')).join('')+
+    v('Consumo più alto','',a.consumo_max,fmtGW,'GW')+v('Consumo più basso','',a.consumo_min,fmtGW,'GW')+
+    v('Giorno più rinnovabile','',a.rinnovabili_max,x=>Math.round(x),'%')+
+    v('Giorno più caro','',a.prezzo_giorno_max,fmt0,'€/MWh')+v('Giorno più economico','',a.prezzo_giorno_min,fmt0,'€/MWh')+
+    v('Più nucleare importato','',a.nucleare_giorno_max,x=>fmt0(x/1000),'GWh');
+  document.getElementById('rec-sub').textContent=`Le ore di massima produzione di ogni fonte e gli altri primati dal ${new Date(A.giorni[0][0]+'T12:00:00Z').toLocaleDateString('it-IT',{month:'long',year:'numeric'})}. Tocca un record per aprire quel giorno. Esclusi ${R.giorni_esclusi.length} giorni in cui i dati alla fonte non tornano.`;
+  document.querySelectorAll('.rec').forEach(b=>b.onclick=()=>{openDay(b.dataset.g);document.getElementById('ar-date').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});});
+  document.getElementById('record').style.display='';
+}
+
+/* ---------- freschezza dei dati ---------- */
+function freschezza(){
+  if(!D)return; const min=(Date.now()-+P(D.aggiornato))/6e4, t=document.getElementById('live'), late=min>50;
+  t.classList.toggle('late',late); t.lastElementChild.textContent=late?'Dati in ritardo':'In diretta';
+  const ist=D.italia.istante||ORDER.map(z=>(D.zone[z]||{}).istante).filter(Boolean).sort()[0];
+  const ora=q=>tRome(q,{hour:'2-digit',minute:'2-digit'});
+  const eta=min<2?'adesso':min<60?`${Math.round(min)} minuti fa`:min<2880?`${Math.round(min/60)} ${Math.round(min/60)===1?'ora':'ore'} fa`:`${Math.round(min/1440)} giorni fa`;
+  document.getElementById('upd').textContent=(ist?`Situazione delle ${ora(ist)} di ${tRome(ist,{weekday:'long',day:'numeric',month:'long'})}`:'')+` · letta ${eta}`;
+}
+
+/* ---------- che cosa stiamo usando davvero ---------- */
+function stackBar(el,g,labels){
+  const keys=[...STACK,'ignoto'].filter(k=>(g[k]||0)>0), t=sum(g)||1;
+  el.innerHTML=keys.map(k=>{const p=100*g[k]/t;const f=fuelOf(k);
+    return `<div data-w="${p.toFixed(2)}" data-k="${k}" style="background:var(${f.c})">${labels&&p>=8?Math.round(p)+'%':''}</div>`}).join('');
+  el.querySelectorAll('div').forEach(d=>{const f=fuelOf(d.dataset.k);
+    d.onmousemove=ev=>showTip(`<b>${f.n}</b>`+row('Quota',(+d.dataset.w).toLocaleString('it-IT',{maximumFractionDigits:1})+'%')+row('Potenza',fmtGW(g[d.dataset.k])+' GW'),ev);d.onmouseleave=hideTip;});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('div').forEach(d=>d.style.width=d.dataset.w+'%')));
+}
+function renderConsumo(){
+  const ok=completa(), avv=document.getElementById('mix-vuoto');
+  document.getElementById('mix-pieno').hidden=!ok; avv.innerHTML=ok?'':VUOTO;
+  const {it,c}=consumoMix(); const ti=sum(it), tc=sum(c)||1;
+  document.getElementById('b-it').textContent=fmtGW(ti)+' GW';
+  document.getElementById('b-c').textContent=fmtGW(tc)+' GW';
+  stackBar(document.getElementById('bar-it'),it,true);
+  stackBar(document.getElementById('bar-c'),c,true);
+  const keys=[...FUELS.map(f=>f.k),'ignoto'].filter(k=>(c[k]||0)>0).sort((a,b)=>c[b]-c[a]);
+  document.getElementById('cleg').innerHTML=keys.map(k=>{const f=fuelOf(k);const d=100*c[k]/tc-100*(it[k]||0)/(ti||1);
+    return `<div><span class="dot" style="background:var(${f.c})"></span>${f.n}<span class="pc">${Math.round(100*c[k]/tc)}%${Math.abs(d)>=1?` <span style="color:var(--ink3)">(${d>0?'+':'−'}${Math.round(Math.abs(d))})</span>`:''}</span></div>`}).join('');
+  const rows=Object.values(D.estero||{}).filter(E=>E.netto_MW!=null).sort((a,b)=>b.netto_MW-a.netto_MW);
+  const box=document.getElementById('countries');
+  box.innerHTML=`<div style="color:var(--ink2);font-size:12.5px;margin-bottom:4px">I paesi vicini adesso</div>`+rows.map(E=>{
+    const g=groupMix(E.mix_MW),t=sum(g);
+    const top=Object.entries(g).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>`${fuelOf(k).n.toLowerCase()} ${Math.round(100*v/t)}%`).join(' · ');
+    const dir=E.netto_MW>=1?`<span style="color:var(--imp)">→ ${fmtGW(E.netto_MW)}</span>`:E.netto_MW<=-1?`<span style="color:var(--exp)">← ${fmtGW(-E.netto_MW)}</span>`:'—';
+    return `<div class="crow"><div>${E.nome}</div><div class="gw">${dir}${Math.abs(E.netto_MW)>=1?' GW':''}</div>
+      <div><div class="mini">${t?STACK.filter(k=>g[k]>0).map(k=>`<div data-w="${(100*g[k]/t).toFixed(2)}" style="background:var(${fuelOf(k).c})"></div>`).join(''):''}</div>
+      <div class="tx">${t?'produce: '+top:'mix non pubblicato'}</div></div></div>`}).join('')+
+    `<div style="color:var(--ink3);font-size:12px;margin-top:8px">→ import verso l'Italia · ← export dall'Italia</div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>box.querySelectorAll('.mini div').forEach(d=>d.style.width=d.dataset.w+'%')));
+}
+
+/* ---------- mix attuale (Italia o zona) ---------- */
+function renderMix(){
+  const src=scope==='IT'?(completa()?D.italia:{}):D.zone[scope];
+  document.getElementById('z-t').textContent=scope==='IT'?'Come si produce adesso':`Come si produce adesso · ${D.zone[scope].nome}`;
+  document.getElementById('z-s').textContent=scope==='IT'?'Tutta Italia, per fonte':'Zona selezionata, per fonte';
+  const g=groupMix(src&&src.mix_MW),tot=sum(g)||1,mx=Math.max(...Object.values(g),1);
+  const el=document.getElementById('mix');
+  if(!src||!src.mix_MW){el.innerHTML='<p class="vuoto">Dato non disponibile in questo momento.</p>';return;}
+  el.innerHTML=FUELS.map(f=>({f,v:g[f.k]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).map(({f,v})=>`<div class="mrow"><div class="nm"><span class="dot" style="background:var(${f.c})"></span>${f.n}</div>
+    <div class="track"><div class="fill" data-w="${(100*v/mx).toFixed(1)}" style="background:var(${f.c})"></div></div><div class="num">${fmtGW(v)} GW <span style="color:var(--ink3)">${Math.round(100*v/tot)}%</span></div></div>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('.fill').forEach(e=>e.style.width=e.dataset.w+'%')));
+}
+
+/* ---------- prezzi ---------- */
+function renderPrices(){
+  const z=sel||'NORD';const Z=D.zone[z]||{};
+  document.getElementById('pr-t').textContent=`Prezzo oggi e domani · ${Z.nome||z}`;
+  document.getElementById('pr-s').textContent=sel?'€/MWh, mercato del giorno prima · in grigio le altre zone':'€/MWh, mercato del giorno prima · clicca una zona sulla mappa';
+  const box=document.getElementById('prices');const all=ORDER.map(k=>((D.zone[k]||{}).prezzi||[]));
+  const times=[...new Set(all.flat().map(p=>p[0]))].sort();
+  if(times.length<2){box.innerHTML='<p class="sub">Prezzi non disponibili.</p>';return;}
+  const {svg,W,h}=frame(box,240);const ml=40,mr=14,mt=14,mb=26,pw=W-ml-mr,ph=h-mt-mb;
+  const t0=+P(times[0]),t1=+P(times[times.length-1]);
+  const vals=all.flat().map(p=>p[1]);const lo=Math.min(0,Math.min(...vals)),pst=niceStep(Math.max(...vals)/4),pn=Math.ceil(Math.max(...vals)/pst),hi=pn*pst;
+  const X=t=>ml+pw*(+P(t)-t0)/(t1-t0),Y=v=>mt+ph*(1-(v-lo)/(hi-lo));
+  const ax=svgEl('g',{class:'ax'},svg);
+  for(let k=0;k<=pn;k++){const v=lo+(hi-lo)*k/pn,y=Y(v);svgEl('line',{x1:ml,x2:W-mr,y1:y,y2:y,class:k?'gl':'base'},ax);const t=svgEl('text',{x:ml-6,y:y+4,'text-anchor':'end'},ax);t.textContent=fmt0(v);}
+  times.forEach(t=>{const hh=tRome(t,{hour:'2-digit',hour12:false});if(hh==='00'||hh==='12'){const x=X(t);if(hh==='00')svgEl('line',{x1:x,x2:x,y1:mt,y2:mt+ph,class:'gl'},ax);
+    const tx=svgEl('text',{x,y:h-8,'text-anchor':'middle'},ax);tx.textContent=hh==='00'?tRome(t,{weekday:'short',day:'numeric'}):'12:00';}});
+  const clip=reveal(svg,ml,mt,pw,ph,'clippr');const gl=svgEl('g',{'clip-path':clip},svg);
+  ORDER.forEach((k,j)=>{if(k===z)return;const s=all[j];if(s.length<2)return;
+    svgEl('path',{d:'M'+s.map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('L'),fill:'none',stroke:'#3d4857','stroke-width':1.2},gl);});
+  const s=all[ORDER.indexOf(z)];
+  if(s.length>1){
+    const defs=svgEl('defs',{},svg);const lg=svgEl('linearGradient',{id:'prg',x1:0,x2:0,y1:0,y2:1},defs);
+    svgEl('stop',{offset:'0','stop-color':css('--accent'),'stop-opacity':.35},lg);svgEl('stop',{offset:'1','stop-color':css('--accent'),'stop-opacity':0},lg);
+    const line=s.map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join('L');
+    svgEl('path',{d:`M${X(s[0][0])},${Y(lo)}L${line}L${X(s[s.length-1][0])},${Y(lo)}Z`,fill:'url(#prg)'},gl);
+    svgEl('path',{d:'M'+line,fill:'none',stroke:css('--accent'),'stroke-width':2.5,'stroke-linejoin':'round'},gl);
+  }
+  const now=+P(D.aggiornato);
+  if(now>t0&&now<t1){const x=ml+pw*(now-t0)/(t1-t0);svgEl('line',{x1:x,x2:x,y1:mt,y2:mt+ph,stroke:'#fff','stroke-width':1,'stroke-dasharray':'2 3',opacity:.6},svg);
+    const tx=svgEl('text',{x:x+4,y:mt+10,'font-size':'11',fill:css('--ink2')},svg);tx.textContent='adesso';}
+  const dot=svgEl('circle',{r:4.5,fill:css('--accent'),stroke:css('--surface'),'stroke-width':2,visibility:'hidden'},svg);
+  const hit=svgEl('rect',{x:ml,y:mt,width:pw,height:ph,fill:'transparent'},svg);
+  hit.addEventListener('mousemove',ev=>{if(!s.length)return;const r=svg.getBoundingClientRect();const x=(ev.clientX-r.left)*W/r.width;
+    let best=s[0];for(const p of s)if(Math.abs(X(p[0])-x)<Math.abs(X(best[0])-x))best=p;
+    dot.setAttribute('cx',X(best[0]));dot.setAttribute('cy',Y(best[1]));dot.setAttribute('visibility','visible');
+    showTip(`<b>${tRome(best[0],{weekday:'short',hour:'2-digit',minute:'2-digit'})}</b>`+row(Z.nome,fmt0(best[1])+' €/MWh'),ev);});
+  hit.addEventListener('mouseleave',()=>{dot.setAttribute('visibility','hidden');hideTip();});
+}
+
+function renderTable(){
+  document.getElementById('tab').innerHTML=ORDER.map(z=>{const Z=D.zone[z]||{nome:z};return `<tr data-z="${z}">
+    <td>${Z.nome}</td><td>${Z.carico_MW!=null?fmtGW(Z.carico_MW)+' GW':'n.d.'}</td><td>${Z.produzione_MW!=null?fmtGW(Z.produzione_MW)+' GW':'n.d.'}</td>
+    <td>${Z.rinnovabili_pct!=null?Math.round(Z.rinnovabili_pct)+'%':'n.d.'}</td><td>${Z.prezzo_EUR_MWh!=null?fmt0(Z.prezzo_EUR_MWh)+' €/MWh':'n.d.'}</td></tr>`}).join('');
+  document.querySelectorAll('#tab tr').forEach(tr=>tr.onclick=()=>selectZone(tr.dataset.z===sel?null:tr.dataset.z));
+}
+function selectZone(z){
+  sel=z;const b=document.getElementById('scope-z');
+  if(z){b.style.display='';b.textContent=D.zone[z].nome;b.dataset.z=z;scope=z;}else{b.style.display='none';scope='IT';}
+  document.querySelectorAll('#scope button').forEach(x=>x.classList.toggle('on',x.dataset.z===scope));
+  renderMap();renderMix();renderPrices();
+}
+/* ================= ARCHIVIO ================= */
+let A=null, arRange=365, arDay=null;
+const giornoLungo=g=>new Date(g+'T12:00:00Z').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function arPoints(){ // giorni nel periodo scelto, raggruppati per settimana o mese se il periodo è lungo
+  const all=A.giorni; if(!all.length) return {pts:[],step:'giorno'};
+  const last=all[all.length-1][0];
+  const lim=new Date(Date.parse(last+'T00:00:00Z')-arRange*864e5).toISOString().slice(0,10);
+  const sel=all.filter(r=>r[0]>lim);
+  const step=sel.length>800?'mese':sel.length>120?'settimana':'giorno';
+  const keyOf=g=>{if(step==='giorno')return g;if(step==='mese')return g.slice(0,7)+'-01';
+    const d=new Date(g+'T00:00:00Z');const wd=(d.getUTCDay()+6)%7;return new Date(d-wd*864e5).toISOString().slice(0,10);};
+  const groups=new Map();
+  for(const r of sel){const k=keyOf(r[0]);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
+  const pts=[...groups].map(([k,rs])=>{
+    const f={};FUELS.forEach(x=>f[x.k]=0);
+    for(const r of rs){const g=groupMix(r[6]);for(const q in g)f[q]+=g[q];}
+    for(const q in f)f[q]/=rs.length;
+    const prs=rs.map(r=>r[4]).filter(v=>v!=null), cs=rs.map(r=>r[2]).filter(v=>v);
+    return {k,first:rs[0][0],last:rs[rs.length-1][0],n:rs.length,f,
+      price:prs.length?prs.reduce((a,b)=>a+b)/prs.length:null,
+      cons:cs.length?cs.reduce((a,b)=>a+b)/cs.length:null,
+      ren:rs.map(r=>r[3]).filter(v=>v!=null).reduce((a,b,_,x)=>a+b/x.length,0)};
+  });
+  return {pts,step};
+}
+function arLabel(p,step){
+  if(step==='giorno')return new Date(p.k+'T12:00:00Z').toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});
+  if(step==='mese')return new Date(p.k+'T12:00:00Z').toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+  return 'settimana dal '+new Date(p.first+'T12:00:00Z').toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});
+}
+function arAxisX(svg,pts,X,h,step){
+  const ax=svgEl('g',{class:'ax'},svg);let lastLab='',lastX=-99;
+  pts.forEach((p,i)=>{const d=new Date(p.k+'T12:00:00Z');
+    const lab=step==='mese'||pts.length>200?String(d.getUTCFullYear()):step==='settimana'?d.toLocaleDateString('it-IT',{month:'short',year:'2-digit'}):d.toLocaleDateString('it-IT',{day:'numeric',month:'short'});
+    if(lab!==lastLab&&X(i)-lastX>48){const t=svgEl('text',{x:X(i),y:h-8,'text-anchor':'middle'},ax);t.textContent=lab;lastX=X(i);}lastLab=lab;});
+}
+function renderArchiveOverview(){
+  const {pts,step}=arPoints();
+  document.getElementById('ar-sub').textContent=`Com'è andata dal ${new Date(A.giorni[0][0]+'T12:00:00Z').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})} a ieri · `+
+    (step==='giorno'?'un punto per giorno':step==='settimana'?'medie settimanali':'medie mensili')+' · clicca il grafico per aprire un giorno';
+  document.getElementById('ar-leg').innerHTML=FUELS.filter(f=>f.k!=='nucleare').map(f=>`<span><span class="dot" style="background:var(${f.c})"></span>${f.n}</span>`).join('')+'<span style="color:var(--ink3)">GWh al giorno prodotti in Italia</span>';
+  // produzione per fonte
+  let box=document.getElementById('ar-prod');
+  if(pts.length<2){box.innerHTML='<p class="sub">Servono almeno due giorni in archivio.</p>';document.getElementById('ar-price').innerHTML='';return;}
+  let {svg,W,h}=frame(box,240);const ml=44,mr=12,mt=8,mb=24,pw=W-ml-mr,ph=h-mt-mb;
+  const tots=pts.map(p=>sum(p.f));const step1=niceStep(Math.max(...tots)/4),nT=Math.ceil(Math.max(...tots)/step1),ymax=nT*step1;
+  const X=i=>ml+pw*i/(pts.length-1),Y=v=>mt+ph*(1-v/ymax);
+  const ax=svgEl('g',{class:'ax'},svg);
+  for(let k=0;k<=nT;k++){const v=ymax*k/nT,y=Y(v);svgEl('line',{x1:ml,x2:W-mr,y1:y,y2:y,class:k?'gl':'base'},ax);const t=svgEl('text',{x:ml-8,y:y+4,'text-anchor':'end'},ax);t.textContent=fmt0(v);}
+  arAxisX(svg,pts,X,h,step);
+  const ga=svgEl('g',{'clip-path':reveal(svg,ml,mt,pw,ph,'clipar')},svg);const base=pts.map(()=>0);
+  FUELS.forEach(f=>{if(Math.max(...pts.map(p=>p.f[f.k]))<=0)return;const top=pts.map((p,i)=>base[i]+p.f[f.k]);
+    let d='M'+top.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('L')+'L'+base.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).reverse().join('L')+'Z';
+    svgEl('path',{d,fill:css(f.c),stroke:pts.length>150?'none':css('--surface'),'stroke-width':.8},ga);top.forEach((v,i)=>base[i]=v);});
+  arHover(svg,W,ml,pw,mt,ph,pts,X,p=>`<b>${arLabel(p,step)}</b>`+FUELS.slice().reverse().filter(f=>p.f[f.k]>0).map(f=>row(f.n,fmt0(p.f[f.k])+' GWh',css(f.c))).join('')+
+    `<div style="border-top:1px solid #2c3644;margin:5px 0 3px"></div>`+row('Prodotti',fmt0(sum(p.f))+' GWh/giorno')+(p.cons?row('Consumati',fmt0(p.cons)+' GWh/giorno'):'')+row('Rinnovabili',Math.round(p.ren)+'%'));
+  // prezzo
+  box=document.getElementById('ar-price');({svg,W,h}=frame(box,150));const ph2=h-mt-mb;
+  const prs=pts.map(p=>p.price).filter(v=>v!=null);
+  if(prs.length<2){box.innerHTML='<p class="sub">Prezzi non disponibili.</p>';return;}
+  const st2=niceStep(Math.max(...prs)/3),n2=Math.ceil(Math.max(...prs)/st2),pmax=n2*st2,Y2=v=>mt+ph2*(1-v/pmax);
+  const ax2=svgEl('g',{class:'ax'},svg);
+  for(let k=0;k<=n2;k++){const v=pmax*k/n2,y=Y2(v);svgEl('line',{x1:ml,x2:W-mr,y1:y,y2:y,class:k?'gl':'base'},ax2);const t=svgEl('text',{x:ml-8,y:y+4,'text-anchor':'end'},ax2);t.textContent=fmt0(v);}
+  arAxisX(svg,pts,X,h,step);
+  const gl=svgEl('g',{'clip-path':reveal(svg,ml,mt,pw,ph2,'clipar2')},svg);
+  const line=pts.map((p,i)=>p.price==null?null:`${X(i).toFixed(1)},${Y2(p.price).toFixed(1)}`).filter(Boolean).join('L');
+  const defs=svgEl('defs',{},svg);const lg=svgEl('linearGradient',{id:'arg',x1:0,x2:0,y1:0,y2:1},defs);
+  svgEl('stop',{offset:'0','stop-color':css('--accent'),'stop-opacity':.3},lg);svgEl('stop',{offset:'1','stop-color':css('--accent'),'stop-opacity':0},lg);
+  svgEl('path',{d:`M${X(0)},${Y2(0)}L${line}L${X(pts.length-1)},${Y2(0)}Z`,fill:'url(#arg)'},gl);
+  svgEl('path',{d:'M'+line,fill:'none',stroke:css('--accent'),'stroke-width':2,'stroke-linejoin':'round'},gl);
+  arHover(svg,W,ml,pw,mt,ph2,pts,X,p=>`<b>${arLabel(p,step)}</b>`+row('Prezzo medio',p.price!=null?fmt0(p.price)+' €/MWh':'n.d.'));
+}
+function arHover(svg,W,ml,pw,mt,ph,pts,X,html){
+  const cross=svgEl('line',{y1:mt,y2:mt+ph,stroke:'#8796a8','stroke-width':1,visibility:'hidden'},svg);
+  const hit=svgEl('rect',{x:ml,y:mt,width:pw,height:ph,fill:'transparent',style:'cursor:pointer'},svg);
+  const idx=ev=>{const r=svg.getBoundingClientRect();const x=(ev.clientX-r.left)*W/r.width;return Math.max(0,Math.min(pts.length-1,Math.round((x-ml)/pw*(pts.length-1))));};
+  hit.addEventListener('mousemove',ev=>{const i=idx(ev);cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));cross.setAttribute('visibility','visible');showTip(html(pts[i])+'<div style="color:var(--ink3);margin-top:4px">clic per aprire</div>',ev);});
+  hit.addEventListener('mouseleave',()=>{cross.setAttribute('visibility','hidden');hideTip();});
+  hit.addEventListener('click',ev=>{const p=pts[idx(ev)];openDay(p.n>1?p.last:p.k);document.getElementById('ar-date').scrollIntoView({behavior:'smooth',block:'center'});});
+}
+async function openDay(g){
+  const days=A.giorni.map(r=>r[0]);
+  if(!days.includes(g)){g=days.filter(d=>d<=g).pop()||days[0];}
+  arDay=g;const inp=document.getElementById('ar-date');inp.value=g;
+  document.getElementById('ar-title').textContent=giornoLungo(g);
+  let d;
+  try{d=await giornoArchivio(g);}
+  catch(e){document.getElementById('ar-day').innerHTML='<p class="sub">Questo giorno non è disponibile.</p>';return;}
+  if(arDay!==g)return;
+  const t=d.totali||{};
+  document.getElementById('ad-sosp').hidden=!(A.sospetti||[]).includes(g);
+  countTo(document.getElementById('ad-prod'),(t.produzione_MWh||0)/1000,fmt0,'<small>GWh</small>');
+  countTo(document.getElementById('ad-load'),(t.consumo_MWh||0)/1000,fmt0,'<small>GWh</small>');
+  countTo(document.getElementById('ad-ren'),t.rinnovabili_pct,v=>Math.round(v),'<small>%</small>');
+  countTo(document.getElementById('ad-pr'),t.prezzo_medio,fmt0,'<small>€/MWh</small>');
+  countTo(document.getElementById('ad-imp'),(t.import_netto_MWh||0)/1000,v=>(v>=0?'+':'−')+fmt0(Math.abs(v)),'<small>GWh</small>');
+  countTo(document.getElementById('ad-nuc'),((t.import_fonti_MWh||{}).nucleare||0)/1000,fmt0,'<small>GWh</small>');
+  const g2=groupMix(t.fonti_MWh),mx=Math.max(...Object.values(g2),1);
+  const el=document.getElementById('ad-mix');
+  el.innerHTML=FUELS.map(f=>({f,v:g2[f.k]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).map(({f,v})=>`<div class="mrow"><div class="nm"><span class="dot" style="background:var(${f.c})"></span>${f.n}</div>
+    <div class="track"><div class="fill" data-w="${(100*v/mx).toFixed(1)}" style="background:var(${f.c})"></div></div><div class="num">${fmt0(v/1000)} GWh</div></div>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('.fill').forEach(e=>e.style.width=e.dataset.w+'%')));
+  document.getElementById('ad-note').textContent=t.prezzo_min!=null?`Prezzo tra ${fmt0(t.prezzo_min)} e ${fmt0(t.prezzo_max)} €/MWh nell'arco della giornata.`:'';
+  // grafico ora per ora
+  const ore=d.ore||[];const H=ore.map((o,i)=>{const m={};for(const c in d.italia.mix){const v=d.italia.mix[c][i];if(v!=null)m[c]=v;}return {t:o,g:groupMix(m)};});
+  const load=d.italia.carico||null;
+  const box=document.getElementById('ar-day');
+  if(H.length<2){box.innerHTML='<p class="sub">Dati orari non disponibili.</p>';return;}
+  const {svg,W,h}=frame(box,260);const ml=40,mr=12,mt=10,mb=26,pw=W-ml-mr,ph=h-mt-mb;
+  const tots=H.map(p=>sum(p.g));const vmax=Math.max(...tots,...(load||[]).filter(v=>v!=null))/1000;
+  const st=niceStep(vmax/4),nT=Math.ceil(vmax/st),ymax=nT*st*1000;const X=i=>ml+pw*i/(H.length-1),Y=v=>mt+ph*(1-v/ymax);
+  const ax=svgEl('g',{class:'ax'},svg);
+  for(let k=0;k<=nT;k++){const v=ymax*k/nT,y=Y(v);svgEl('line',{x1:ml,x2:W-mr,y1:y,y2:y,class:k?'gl':'base'},ax);const tx=svgEl('text',{x:ml-8,y:y+4,'text-anchor':'end'},ax);tx.textContent=fmt0(v/1000);}
+  const ogni=passo(H.length,pw);
+  H.forEach((p,i)=>{if(i%ogni===0){const tx=svgEl('text',{x:X(i),y:h-8,'text-anchor':i===0?'start':'middle'},ax);tx.textContent=tRome(p.t,{hour:'2-digit',minute:'2-digit'});}});
+  const ga=svgEl('g',{'clip-path':reveal(svg,ml,mt,pw,ph,'clipad')},svg);const base=H.map(()=>0);
+  FUELS.forEach(f=>{if(Math.max(...H.map(p=>p.g[f.k]))<=0)return;const top=H.map((p,i)=>base[i]+p.g[f.k]);
+    let dd='M'+top.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('L')+'L'+base.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).reverse().join('L')+'Z';
+    svgEl('path',{d:dd,fill:css(f.c),stroke:css('--surface'),'stroke-width':1},ga);top.forEach((v,i)=>base[i]=v);});
+  if(load){const lp=load.map((v,i)=>v==null?null:`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean);if(lp.length>1)svgEl('path',{d:'M'+lp.join('L'),fill:'none',stroke:'#fff','stroke-width':2,'stroke-dasharray':'5 4'},ga);}
+  const cross=svgEl('line',{y1:mt,y2:mt+ph,stroke:'#8796a8','stroke-width':1,visibility:'hidden'},svg);
+  const hit=svgEl('rect',{x:ml,y:mt,width:pw,height:ph,fill:'transparent'},svg);
+  hit.addEventListener('mousemove',ev=>{const r=svg.getBoundingClientRect();const x=(ev.clientX-r.left)*W/r.width;const i=Math.max(0,Math.min(H.length-1,Math.round((x-ml)/pw*(H.length-1))));
+    cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));cross.setAttribute('visibility','visible');const p=H[i];
+    showTip(`<b>${tRome(p.t,{hour:'2-digit',minute:'2-digit'})}</b>`+FUELS.slice().reverse().filter(f=>p.g[f.k]>0).map(f=>row(f.n,fmtGW(p.g[f.k])+' GW',css(f.c))).join('')+
+      `<div style="border-top:1px solid #2c3644;margin:5px 0 3px"></div>`+row('Produzione',fmtGW(tots[i])+' GW')+(load&&load[i]!=null?row('Consumo',fmtGW(load[i])+' GW'):''),ev);});
+  hit.addEventListener('mouseleave',()=>{cross.setAttribute('visibility','hidden');hideTip();});
+  // prezzi per zona
+  const pb=document.getElementById('ar-dprice');const zs=ORDER.map(z=>(d.zone[z]||{}).prezzo||[]);const vals=zs.flat().filter(v=>v!=null);
+  if(vals.length<2){pb.innerHTML='<p class="sub">Prezzi non disponibili.</p>';return;}
+  const f2=frame(pb,170);const ph2=f2.h-mt-mb;const lo=Math.min(0,...vals),pst=niceStep(Math.max(...vals)/3),pn=Math.ceil(Math.max(...vals)/pst),hi=pn*pst;
+  const X2=i=>ml+pw*i/(ore.length-1),Y2=v=>mt+ph2*(1-(v-lo)/(hi-lo));const ax2=svgEl('g',{class:'ax'},f2.svg);
+  for(let k=0;k<=pn;k++){const v=lo+(hi-lo)*k/pn,y=Y2(v);svgEl('line',{x1:ml,x2:f2.W-mr,y1:y,y2:y,class:k?'gl':'base'},ax2);const tx=svgEl('text',{x:ml-6,y:y+4,'text-anchor':'end'},ax2);tx.textContent=fmt0(v);}
+  ore.forEach((o,i)=>{if(i%ogni===0){const tx=svgEl('text',{x:X2(i),y:f2.h-8,'text-anchor':i===0?'start':'middle'},ax2);tx.textContent=tRome(o,{hour:'2-digit',minute:'2-digit'});}});
+  const sz=sel||'NORD';
+  ORDER.forEach((z,j)=>{const a=zs[j];const pts=a.map((v,i)=>v==null?null:`${X2(i).toFixed(1)},${Y2(v).toFixed(1)}`).filter(Boolean);if(pts.length<2)return;
+    svgEl('path',{d:'M'+pts.join('L'),fill:'none',stroke:z===sz?css('--accent'):'#3d4857','stroke-width':z===sz?2.5:1.2},f2.svg);});
+  const hit2=svgEl('rect',{x:ml,y:mt,width:pw,height:ph2,fill:'transparent'},f2.svg);
+  hit2.addEventListener('mousemove',ev=>{const r=f2.svg.getBoundingClientRect();const x=(ev.clientX-r.left)*f2.W/r.width;const i=Math.max(0,Math.min(ore.length-1,Math.round((x-ml)/pw*(ore.length-1))));
+    showTip(`<b>${tRome(ore[i],{hour:'2-digit',minute:'2-digit'})}</b>`+ORDER.map(z=>{const v=((d.zone[z]||{}).prezzo||[])[i];return v==null?'':row((D.zone[z]||{nome:z}).nome,fmt0(v)+' €')}).join(''),ev);});
+  hit2.addEventListener('mouseleave',hideTip);
+}
+async function loadArchive(){
+  try{const r=await fetch('archivio/indice.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;A=await r.json();}catch(e){return;}
+  if(!A.giorni||!A.giorni.length)return;
+  document.getElementById('archivio').style.display='';
+  const inp=document.getElementById('ar-date');inp.min=A.giorni[0][0];inp.max=A.giorni[A.giorni.length-1][0];
+  if(A.giorni.length<300){arRange=A.giorni.length<40?31:365;document.querySelectorAll('#ar-range button').forEach(b=>b.classList.toggle('on',+b.dataset.r===arRange));}
+  renderArchiveOverview();
+  if(!arDay)openDay(A.giorni[A.giorni.length-1][0]);
+  renderConfronto();loadRecord();
+}
+document.querySelectorAll('#ar-range button').forEach(b=>b.onclick=()=>{arRange=+b.dataset.r;document.querySelectorAll('#ar-range button').forEach(x=>x.classList.toggle('on',x===b));renderArchiveOverview();});
+document.getElementById('ar-date').addEventListener('change',e=>e.target.value&&openDay(e.target.value));
+const shiftDay=k=>{if(!A||!arDay)return;const days=A.giorni.map(r=>r[0]);const i=days.indexOf(arDay)+k;if(i>=0&&i<days.length)openDay(days[i]);};
+document.getElementById('ar-prev').onclick=()=>shiftDay(-1);
+document.getElementById('ar-next').onclick=()=>shiftDay(1);
+
+function renderAll(){
+  document.getElementById('demo').innerHTML=D.demo?'<span class="demo">DATI DI PROVA</span>':'';
+  freschezza();
+  const riu=D.riusati||[], ne=(D.errori||[]).length;
+  document.getElementById('errs').innerHTML=riu.length?`<br>ENTSO-E non ha risposto a tutto: per ${riu.map(r=>`${r.dato} (ore ${tRome(r.istante,{hour:'2-digit',minute:'2-digit'})})`).join(', ')} è mostrato l'ultimo dato valido.`:ne&&!completa()?`<br><span class="err">${ne} richieste a ENTSO-E non riuscite.</span>`:'';
+  renderHero();renderMap();renderSankey();renderConsumo();renderDay();renderPrices();renderMix();renderTable();first=false;
+}
+document.querySelectorAll('#metric button').forEach(b=>b.onclick=()=>{metric=b.dataset.m;document.querySelectorAll('#metric button').forEach(x=>x.classList.toggle('on',x===b));renderMap();});
+document.querySelectorAll('#range button').forEach(b=>b.onclick=()=>{range=b.dataset.r;document.querySelectorAll('#range button').forEach(x=>x.classList.toggle('on',x===b));renderDay();});
+document.querySelectorAll('#scope button').forEach(b=>b.onclick=()=>{scope=b.dataset.z||'IT';document.querySelectorAll('#scope button').forEach(x=>x.classList.toggle('on',x===b));renderMix();});
+let rt,larg=innerWidth;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!D||innerWidth===larg)return;larg=innerWidth;renderMap();renderSankey();renderDay();renderPrices();if(A){renderArchiveOverview();if(arDay)openDay(arDay);}},150);});
+
+async function load(){
+  let N;
+  try{const r=await fetch('dati/italia_energia.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);N=await r.json();}
+  catch(e){
+    if(D)return;                                   // tengo quello che c'è già sullo schermo
+    if(location.protocol==='file:')N=DEMO;         // aperta con doppio clic: dati di prova
+    else{document.getElementById('summary').textContent='In questo momento non riesco a caricare i dati. La pagina riprova da sola.';return;}
+  }
+  if(D&&D.aggiornato===N.aggiornato){freschezza();return;}
+  D=N;D.zone=D.zone||{};D.estero=D.estero||{};D.italia=D.italia||{};
+  renderAll();
+}
+setInterval(freschezza,60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+load().then(()=>D&&loadArchive()); setInterval(()=>load().then(()=>{if(D&&!A)loadArchive();}),5*60*1000); setInterval(()=>{const g=arDay;loadArchive();},60*60*1000);
+</script>
+</body>
+</html>
